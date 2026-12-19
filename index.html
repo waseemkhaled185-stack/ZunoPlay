@@ -316,31 +316,223 @@
     .game-actions { display: flex; gap: 8px; margin-top: 12px; }
     .game-btn { flex: 1; height: 42px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #ff3b1f, #ff7a1a); color: #fff; font-weight: 800; cursor: pointer; }
     .game-btn-sec { height: 42px; padding: 0 16px; border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; background: rgba(255,255,255,0.08); color: #fff; font-weight: 700; cursor: pointer; }
-</style>
+/* ===== شاشة الدخول الجديدة (ZunoPlay) ===== */
+.login-page.zp-login {
+  padding: 18px 24px 26px;
+  background: #ffffff;
+  justify-content: flex-start;
+  position: relative;
+}
+.zp-top {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+}
+.zp-rules-btn {
+  background: none;
+  border: 0;
+  color: #111827;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 4px 2px;
+  cursor: pointer;
+}
+.zp-brand-wrap {
+  margin-top: 58px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.zp-logo-img {
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+  border-radius: 28px;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.08);
+  margin-bottom: 14px;
+}
+.zp-brand-name {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #1a1a2e;
+}
+.zp-brand-tagline {
+  margin-top: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #4b5563;
+}
+.zp-login-bottom {
+  margin-top: auto;
+  padding-top: 40px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.zp-auth-btn {
+  position: relative;
+  width: 92%;
+  height: 54px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: #111827;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.zp-auth-btn:active {
+  transform: scale(0.985);
+}
+.zp-auth-btn + .zp-auth-btn {
+  margin-top: 14px;
+}
+.zp-auth-ico {
+  position: absolute;
+  right: 20px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.zp-guest-ico {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #8b5cf6;
+  position: relative;
+}
+.zp-guest-ico::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: -4px;
+  width: 26px;
+  height: 10px;
+  border-radius: 10px 10px 0 0;
+  background: #8b5cf6;
+}
+.zp-google-g {
+  font-weight: 900;
+  font-size: 20px;
+  background: conic-gradient(#ea4335 0 25%, #fbbc05 25% 50%, #34a853 50% 75%, #4285f4 75% 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.zp-last-tag {
+  position: absolute;
+  top: -10px;
+  right: 22px;
+  background: #ffffff;
+  color: #22c5ee;
+  border: 1px solid #67e8f9;
+  border-radius: 999px;
+  padding: 1px 10px;
+  font-size: 10.5px;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+.zp-social-row {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+.zp-social-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 0;
+  background: #f3f4f6;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 900;
+  transition: transform 0.12s ease;
+}
+.zp-social-circle:active {
+  transform: scale(0.94);
+}
+.zp-phone-rect {
+  width: 15px;
+  height: 21px;
+  border: 2.5px solid #22c5ee;
+  border-radius: 3.5px;
+}
+.zp-x-mark {
+  color: #000000;
+  font-size: 19px;
+  line-height: 1;
+}
+.zp-fb-mark {
+  color: #1877f2;
+  font-size: 25px;
+  line-height: 1;
+  font-weight: 900;
+}
+.zp-login-footer {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 11.5px;
+  color: #9ca3af;
+  line-height: 1.7;
+  padding-bottom: 6px;
+}
+.zp-login-footer span {
+  text-decoration: underline;
+  color: #6b7280;
+  }
+  </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.22.0.js"></script>
 </head>
 <body>
 
-  <!-- 1) قائمة التسجيل -->
-  <section id="screen-login" class="screen login-page active">
-    <div class="top"><button class="rules-btn" onclick="openModal(true)">القواعد</button></div>
-    <div class="brand-area">
-      <h1 class="brand">ZenoPlay</h1>
-      <div class="tagline">ألعاب إجتماعية &amp; دردشات صوتية</div>
+  <!-- 1) شاشة تسجيل الدخول (ZunoPlay) -->
+  <section id="screen-login" class="screen login-page zp-login active">
+    <div class="zp-top">
+      <button class="zp-rules-btn" onclick="openModal(true)">القواعد</button>
     </div>
-    <div class="bottom-area">
-      <button class="auth-row" onclick="login('guest')"><span class="icon-right"><span class="guest-icon"></span></span><span>زائر</span></button>
-      <button class="auth-row" onclick="login('google')"><span class="last-tag">آخر تسجيل</span><span class="icon-right"><span class="g-mark">G</span></span><span>Sign in with Google</span></button>
-      <div class="social-circles">
-        <button class="circle-btn" onclick="login('phone')"><span class="phone-rect"></span></button>
-        <button class="circle-btn x-mark" onclick="login('x')">𝕏</button>
-        <button class="circle-btn fb-mark" onclick="login('facebook')">f</button>
+
+    <div class="zp-brand-wrap">
+      <img src="logo.png" alt="ZunoPlay" class="zp-logo-img" />
+      <h1 class="zp-brand-name">ZunoPlay</h1>
+      <div class="zp-brand-tagline">ألعاب إجتماعية &amp; دردشات صوتية</div>
+    </div>
+
+    <div class="zp-login-bottom">
+      <button class="zp-auth-btn" onclick="login('guest')">
+        <span class="zp-auth-ico"><span class="zp-guest-ico"></span></span>
+        <span>زائر</span>
+      </button>
+
+      <button class="zp-auth-btn" onclick="login('google')">
+        <span class="zp-last-tag">آخر تسجيل</span>
+        <span class="zp-auth-ico"><span class="zp-google-g">G</span></span>
+        <span>Sign in with Google</span>
+      </button>
+
+      <div class="zp-social-row">
+        <button class="zp-social-circle" onclick="login('phone')"><span class="zp-phone-rect"></span></button>
+        <button class="zp-social-circle" onclick="login('x')"><span class="zp-x-mark">𝕏</span></button>
+        <button class="zp-social-circle" onclick="login('facebook')"><span class="zp-fb-mark">f</span></button>
       </div>
-      <div class="footer">بالمتابعة، أنت توافق على <span>شروط الخدمة</span> و <span>سياسة الخصوصية</span> في زينو بلاي</div>
+
+      <div class="zp-login-footer">
+        بالمتابعة، أنت توافق على <span>شروط الخدمة</span> و <span>سياسة الخصوصية</span> في ZunoPlay
+      </div>
     </div>
   </section>
-
   <!-- 2) تاريخ الميلاد -->
   <section id="screen-dob" class="screen dob-page">
     <div class="header"><h1>مرحباً بك في ZenoPlay~</h1><p>الرجاء تعبئة بيانات تاريخ الميلاد</p></div>
