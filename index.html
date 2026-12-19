@@ -1170,5 +1170,267 @@ async function joinRoomVoice() {
       </div>
     </div>
   </div>
+  <script>
+(function () {
+  let cloudRooms = [];
+
+  async function loadCloudRooms() {
+    if (!window.sb) return;
+    try {
+      const { data, error } = await sb.from('rooms').select('*').eq('is_active', true).order('created_at', { ascending: false });
+      if (error) return;
+      if (!data || data.length === 0) {
+        await sb.from('rooms').upsert([
+          { id: 'kash-malak', name: 'كش ملك', host_name: 'النظام', sub: 'الأصدقاء • 4 أونلاين', flag: '🇯🇴', code: 'A450034' },
+          { id: 'amman-night', name: 'سهرة عمان', host_name: 'النظام', sub: 'تعارف • 120 أونلاين', flag: '🇯🇴', code: 'A307656' },
+          { id: 'mic-challenge', name: 'تحدي المايك', host_name: 'النظام', sub: 'الألعاب • 92 أونلاين', flag: '🇸🇦', code: 'A999111' }
+        ]);
+        const { data: d2 } = await sb.from('rooms').select('*').eq('is_active', true).order('created_at', { ascending: false });
+        cloudRooms = d2 || [];
+      } else {
+        cloudRooms = data;
+      }
+      if (typeof window.renderRoomsArea === 'function') window.renderRoomsArea();
+    } catch (_) {}
+  }
+
+  window.renderRoomsArea = function () {
+    const box = document.getElementById('rooms-body');
+    if (!box) return;
+    const myName = (typeof getCurrentUserName === 'function') ? getCurrentUserName() : 'عضو';
+    let list = [...cloudRooms];
+    const tab = (typeof roomMainTab !== 'undefined') ? roomMainTab : 'all';
+    const subTab = (typeof roomSubTab !== 'undefined') ? roomSubTab : 'recent';
+
+    if (tab === 'mine') {
+      const mine = list.filter(r => r.host_name === myName || r.id === 'kash-malak');
+      if (subTab === 'recent' && mine.length === 0) {
+        box.innerHTML = `<div class="empty-rooms-box"><div class="empty-mascot">🚪</div><div>ما في غرف لك بعد — أنشئ غرفة أو ادخل كش ملك</div><button type="button" class="find-rooms-btn" onclick="openRoomModal({id:'kash-malak',title:'كش ملك',sub:'الأصدقاء • 4 أونلاين'})">دخول كش ملك</button></div>`;
+        return;
+      }
+      list = mine;
+    } else if (tab === 'hot') {
+      list = list.slice(0, 5);
+    }
+
+    if (list.length === 0) {
+      box.innerHTML = `<div class="empty-rooms-box"><div class="empty-mascot">🚪</div><div>لا توجد غرف حالياً</div><button type="button" class="find-rooms-btn" onclick="quickCreateRoom()">إنشاء غرفة جديدة</button></div>`;
+      return;
+    }
+
+    box.innerHTML = list.map(r => `
+      <div class="room-card" onclick='openRoomModal(${JSON.stringify({ id: r.id, title: r.name, sub: r.sub || "غرفة صوتية" })})'>
+        <div>
+          <div style="font-weight:900;font-size:15px;">${r.flag || "🎙️"} ${(typeof escapeHtml === 'function' ? escapeHtml(r.name) : r.name)}</div>
+          <div style="font-size:12px;color:#6b7280;margin-top:4px;">${(typeof escapeHtml === 'function' ? escapeHtml(r.sub || "غرفة صوتية") : (r.sub || "غرفة صوتية"))}</div>
+        </div>
+        <span style="font-size:11px;color:#22c5ee;font-weight:800;">دخول</span>
+      </div>
+    `).join('');
+  };
+
+  window.quickCreateRoom = async function () {
+    const name = prompt('اسم الغرفة الجديدة:');
+    if (!name || !name.trim()) return;
+    const myName = (typeof getCurrentUserName === 'function') ? getCurrentUserName() : 'عضو';
+    const room = {
+      id: 'room-' + Date.now().toString(36),
+      name: name.trim(),
+      host_name: myName,
+      sub: 'غرفة جديدة • 1 أونلاين',
+      flag: '🔥',
+      code: 'NEW',
+      is_active: true
+    };
+    if (sb) {
+      const { error } = await sb.from('rooms').insert(room);
+      if (error) {
+        if (typeof openModalInfo === 'function') openModalInfo('خطأ', 'تعذر إنشاء الغرفة: ' + error.message);
+        return;
+      }
+    }
+    cloudRooms.unshift(room);
+    window.renderRoomsArea();
+    openRoomModal({ id: room.id, title: room.name, sub: room.sub });
+  };
+
+  function ensureParticipantsBox() {
+    let box = document.getElementById('rm-participants');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'rm-participants';
+      box.style.cssText = 'font-size:12px;color:#cbd5e1;background:rgba(255,255,255,0.05);padding:8px 12px;border-radius:12px;';
+      const voiceBar = document.querySelector('.rm-voice-bar');
+      if (voiceBar && voiceBar.parentNode) {
+        voiceBar.parentNode.insertBefore(box, voiceBar.nextSibling);
+      }
+    }
+    return box;
+  }
+
+  async function refreshParticipants() {
+    const box = ensureParticipantsBox();
+    if (!sb || typeof activeRoom === 'undefined' || !activeRoom) return;
+    const { data } = await sb.from('room_participants').select('user_name').eq('room_id', activeRoom.id);
+    const names = [...new Set((data || []).map(r => r.user_name).filter(Boolean))];
+    box.textContent = names.length ? `👥 الموجودون الآن (${names.length}): ${names.join('، ')}` : '👥 لا يوجد مشاركون بعد';
+  }
+
+  window.openRoomModal = async function (room) {
+    if (typeof activeRoom !== 'undefined') activeRoom = room || { id: 'kash-malak', title: 'كش ملك', sub: 'الأصدقاء • 4 أونلاين' };
+    const el = document.getElementById('roomModal');
+    const titleEl = document.getElementById('rm-title');
+    if (titleEl && activeRoom) titleEl.textContent = activeRoom.title || 'غرفة صوتية';
+    if (el) el.classList.add('open');
+    if (typeof updateRoomVoiceUI === 'function') updateRoomVoiceUI();
+    if (typeof renderLocalMessages === 'function' && activeRoom) renderLocalMessages(activeRoom.id);
+
+    if (sb && activeRoom) {
+      const myName = (typeof getCurrentUserName === 'function') ? getCurrentUserName() : 'عضو';
+      try {
+        const { data: exist } = await sb.from('room_participants').select('id').eq('room_id', activeRoom.id).eq('user_name', myName).maybeSingle();
+        if (!exist) await sb.from('room_participants').insert({ room_id: activeRoom.id, user_name: myName });
+      } catch (_) {}
+
+      await refreshParticipants();
+
+      if (window._partSub) await sb.removeChannel(window._partSub);
+      window._partSub = sb.channel('part-' + activeRoom.id)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'room_participants', filter: `room_id=eq.${activeRoom.id}` }, () => refreshParticipants())
+        .subscribe();
+
+      try {
+        if (typeof msgSub !== 'undefined' && msgSub) await sb.removeChannel(msgSub);
+        msgSub = sb.channel('rm-' + activeRoom.id)
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'room_messages', filter: `room_id=eq.${activeRoom.id}` }, payload => {
+            const key = 'zeno_msgs_' + activeRoom.id;
+            const arr = JSON.parse(localStorage.getItem(key) || '[]');
+            arr.push({ sender: payload.new.sender_name || 'عضو', content: payload.new.content || '' });
+            localStorage.setItem(key, JSON.stringify(arr.slice(-80)));
+            if (typeof renderLocalMessages === 'function') renderLocalMessages(activeRoom.id);
+          }).subscribe();
+      } catch (_) {}
+    }
+  };
+
+  window.closeRoomModal = async function () {
+    const el = document.getElementById('roomModal');
+    if (el) el.classList.remove('open');
+    if (sb && typeof activeRoom !== 'undefined' && activeRoom) {
+      try {
+        const myName = (typeof getCurrentUserName === 'function') ? getCurrentUserName() : 'عضو';
+        await sb.from('room_participants').delete().eq('room_id', activeRoom.id).eq('user_name', myName);
+      } catch (_) {}
+      if (window._partSub) { await sb.removeChannel(window._partSub); window._partSub = null; }
+    }
+  };
+
+  if (window.sb) {
+    sb.channel('public:rooms-list')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms' }, () => loadCloudRooms())
+      .subscribe();
+    setTimeout(loadCloudRooms, 600);
+  }
+})();
+      </script>
+  <script>
+(function () {
+  // إزالة زر البرومبت البشع واستبداله بنافذة WePlay-style
+  const sheetHtml = `
+  <div class="sheet-backdrop" id="create-room-sheet" onclick="if(event.target===this)closeCreateRoomSheet()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3>إنشاء غرفة صوتية 🎙️</h3>
+        <button type="button" class="sheet-close" onclick="closeCreateRoomSheet()">✕</button>
+      </div>
+      <input type="text" class="search-box" id="new-room-name" placeholder="اكتب اسم الغرفة (مثال: سهرة وضحك)" maxlength="30" />
+      
+      <div style="display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;">
+        <button type="button" class="tag-chip active" onclick="pickRoomTag(this,'تعارف • أصدقاء','🇯🇴')">تعارف 🇯🇴</button>
+        <button type="button" class="tag-chip" onclick="pickRoomTag(this,'ألعاب • تحديات','🎮')">ألعاب 🎮</button>
+        <button type="button" class="tag-chip" onclick="pickRoomTag(this,'غناء • سهرة','🎤')">غناء 🎤</button>
+        <button type="button" class="tag-chip" onclick="pickRoomTag(this,'سوالف • دردشة','☕')">سوالف ☕</button>
+      </div>
+
+      <button type="button" class="rm-send" style="width:100%;height:46px;font-size:15px;" onclick="confirmCreateRoom()">🚀 افتح الغرفة الآن</button>
+    </div>
+  </div>`;
+
+  document.body.insertAdjacentHTML('beforeend', sheetHtml);
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .tag-chip {
+      flex:0 0 auto; padding:8px 14px; border-radius:999px;
+      background:rgba(255,255,255,0.08); color:#e2e8f0; border:1px solid rgba(255,255,255,0.12);
+      font-size:13px; font-weight:700; cursor:pointer;
+    }
+    .tag-chip.active {
+      background:rgba(34,197,238,0.22); border-color:#22c5ee; color:#22c5ee;
+    }
+  `;
+  document.head.appendChild(style);
+
+  let chosenSub = 'تعارف • أصدقاء';
+  let chosenFlag = '🇯🇴';
+
+  window.pickRoomTag = function (btn, sub, flag) {
+    document.querySelectorAll('.tag-chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    chosenSub = sub;
+    chosenFlag = flag;
+  };
+
+  window.closeCreateRoomSheet = function () {
+    document.getElementById('create-room-sheet').classList.remove('open');
+  };
+
+  window.quickCreateRoom = function () {
+    const sheet = document.getElementById('create-room-sheet');
+    document.getElementById('new-room-name').value = '';
+    sheet.classList.add('open');
+    setTimeout(() => document.getElementById('new-room-name').focus(), 150);
+  };
+
+  window.confirmCreateRoom = async function () {
+    const name = document.getElementById('new-room-name').value.trim();
+    if (!name) {
+      document.getElementById('new-room-name').style.borderColor = '#ef4444';
+      return;
+    }
+    const myName = (typeof getCurrentUserName === 'function') ? getCurrentUserName() : 'عضو';
+    const room = {
+      id: 'room-' + Date.now().toString(36),
+      name: name,
+      host_name: myName,
+      sub: chosenSub + ' • 1 أونلاين',
+      flag: chosenFlag,
+      code: 'NEW',
+      is_active: true
+    };
+
+    const btn = event?.target;
+    if (btn) { btn.disabled = true; btn.textContent = 'جاري الفتح...'; }
+
+    if (window.sb) {
+      const { error } = await sb.from('rooms').insert(room);
+      if (error) {
+        if (typeof openModalInfo === 'function') openModalInfo('خطأ', error.message);
+        if (btn) { btn.disabled = false; btn.textContent = '🚀 افتح الغرفة الآن'; }
+        return;
+      }
+      // تحديث القائمة السحابية فوراً
+      if (Array.isArray(window.cloudRooms)) window.cloudRooms.unshift(room);
+      else window.cloudRooms = [room];
+    }
+
+    closeCreateRoomSheet();
+    if (typeof renderRoomsArea === 'function') renderRoomsArea();
+    if (typeof openRoomModal === 'function') openRoomModal({ id: room.id, title: room.name, sub: room.sub });
+    if (btn) { btn.disabled = false; btn.textContent = '🚀 افتح الغرفة الآن'; }
+  };
+})();
+  </script>
 </body>
 </html>
