@@ -961,20 +961,26 @@
       document.getElementById("roomModal").classList.remove("open");
     }
 
-    async function joinRoomVoice() {
-      if (!rtcClient || inVoice) return;
-      try {
-        const ch = ("zeno_" + activeRoom.id).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 50) || "kash_malak";
-        await rtcClient.join(ZENO_CFG.agoraAppId, ch, null, null);
-        localMic = await window.AgoraRTC.createMicrophoneAudioTrack();
-        await rtcClient.publish([localMic]);
-        inVoice = true;
-        isMuted = false;
-        updateRoomVoiceUI();
-      } catch (e) {
-        openModalInfo("تنبيه الصوت", "تأكد من السماح بإذن الميكروفون في المتصفح (HTTPS).");
-      }
+async function joinRoomVoice() {
+  if (!rtcClient || inVoice) return;
+  const ch = ("zeno_" + activeRoom.id).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 50) || "kash_malak";
+  try {
+    await rtcClient.join(ZENO_CFG.agoraAppId, ch, null, null);
+    inVoice = true;
+    isMuted = true;
+    try {
+      localMic = await window.AgoraRTC.createMicrophoneAudioTrack();
+      await rtcClient.publish([localMic]);
+      isMuted = false;
+    } catch (micErr) {
+      console.warn("Mic fallback to listen-only:", micErr);
+      openModalInfo("دخول كـ مستمع", `تم الدخول للروم، لكن الميكروفون لم يُفتح (${micErr?.code || micErr?.name || "تحقق من الإذن"}).`);
     }
+    updateRoomVoiceUI();
+  } catch (e) {
+    openModalInfo("تعذر دخول الصوت", `السبب: ${e?.code || e?.name || e?.message || "خطأ اتصال"}`);
+  }
+}
 
     async function toggleRoomMute() {
       if (!localMic) return;
