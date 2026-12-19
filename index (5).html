@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>ZenoPlay</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #f5f6f8;
+      color: #111827;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100dvh;
+      max-width: 440px;
+      margin: 0 auto;
+      background: #f7f8fa;
+      position: relative;
+    }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* =====================================================
+       1) شاشة تسجيل الدخول
+       ===================================================== */
+    .login-page { padding: 18px 24px 28px; background: #ffffff; justify-content: space-between; }
+    .top { display: flex; justify-content: flex-start; }
+    .rules-btn { background: none; border: 0; color: #222; font-size: 14px; font-weight: 700; padding: 4px 2px; cursor: pointer; }
+    .brand-area { margin-top: 46px; text-align: center; }
+    .brand { margin: 0; font-size: 34px; font-weight: 900; letter-spacing: -0.02em; color: #111; }
+    .tagline { margin-top: 8px; font-size: 13px; color: #6b7280; }
+    .bottom-area { margin-top: auto; padding-top: 40px; width: 100%; display: flex; flex-direction: column; align-items: center; }
+    .auth-row {
+      position: relative; width: 90%; height: 48px; border-radius: 999px;
+      background: #fff; border: 1px solid #e5e7eb; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #111; cursor: pointer;
+    }
+    .auth-row + .auth-row { margin-top: 12px; }
+    .icon-right { position: absolute; right: 18px; width: 20px; height: 20px; display: grid; place-items: center; }
+    .guest-icon { width: 14px; height: 14px; border-radius: 50%; background: #8b5cf6; position: relative; top: -2px; }
+    .guest-icon::after { content: ""; position: absolute; top: 14px; left: -4px; width: 22px; height: 9px; border-radius: 9px 9px 0 0; background: #8b5cf6; }
+    .g-mark { font-weight: 900; font-size: 17px; background: conic-gradient(#ea4335 0 25%, #fbbc05 25% 50%, #34a853 50% 75%, #4285f4 75% 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .last-tag { position: absolute; top: -10px; right: 18px; background: #fff; color: #06b6d4; border: 1px solid #67e8f9; border-radius: 999px; padding: 1px 8px; font-size: 10px; font-weight: 700; }
+    .social-circles { margin-top: 18px; display: flex; justify-content: center; gap: 16px; }
+    .circle-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #f3f4f6; display: grid; place-items: center; cursor: pointer; font-size: 16px; font-weight: 900; }
+    .phone-rect { width: 14px; height: 20px; border: 2.5px solid #22c5ee; border-radius: 3px; }
+    .x-mark { color: #111; font-size: 16px; }
+    .fb-mark { color: #1877f2; font-size: 22px; line-height: 1; }
+    .footer { margin-top: 20px; text-align: center; font-size: 11px; color: #9ca3af; }
+    .footer span { text-decoration: underline; color: #6b7280; }
+
+    /* =====================================================
+       2) شاشة تاريخ الميلاد
+       ===================================================== */
+    .dob-page { padding: 48px 24px 32px; background: #ffffff; justify-content: space-between; }
+    .header { text-align: center; margin-top: 4px; }
+    .header h1 { margin: 0; font-size: 24px; font-weight: 900; color: #0f172a; }
+    .header p { margin: 7px 0 0; font-size: 13px; color: #64748b; }
+    .picker-wrap { position: relative; margin: 40px 0; height: 220px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; overflow: hidden; }
+    .picker-highlight { position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; background: rgba(243,244,246,0.45); border-radius: 10px; pointer-events: none; z-index: 1; }
+    .wheel { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 88px 0; }
+    .wheel::-webkit-scrollbar { display: none; }
+    .wheel-item { height: 44px; display: grid; place-items: center; font-size: 18px; font-weight: 600; color: #6b7280; scroll-snap-align: center; cursor: pointer; }
+    .wheel-item.active { color: #111827; font-weight: 800; font-size: 20px; }
+    .note { text-align: center; font-size: 12px; color: #9ca3af; margin-bottom: 18px; }
+    .confirm-btn, .wp-save-btn { width: 100%; height: 48px; border: 0; border-radius: 999px; background: #22c5ee; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgba(34, 197, 238, 0.28); }
+
+    /* =====================================================
+       3) إعداد الملف الشخصي الإلزامي
+       ===================================================== */
+    .profile-page { padding: 38px 24px 28px; background: #ffffff; justify-content: space-between; }
+    .wp-header { text-align: center; margin-bottom: 22px; }
+    .wp-header h1 { margin: 0; font-size: 23px; font-weight: 800; color: #111827; }
+    .wp-header p { margin: 8px 0 0; font-size: 13px; color: #8c93a0; }
+    .wp-avatar-strip { display: flex; align-items: center; justify-content: center; gap: 12px; overflow-x: auto; padding: 12px 4px 18px; scrollbar-width: none; }
+    .wp-avatar-strip::-webkit-scrollbar { display: none; }
+    .av-wrap { position: relative; flex: 0 0 auto; cursor: pointer; }
+    .av-circle { width: 58px; height: 58px; border-radius: 50%; background: #f3f4f6; display: grid; place-items: center; font-size: 28px; border: 2.5px solid transparent; overflow: hidden; transition: all 0.18s ease; }
+    .av-wrap.active .av-circle { width: 82px; height: 82px; font-size: 40px; border-color: #22c5ee; box-shadow: 0 6px 18px rgba(34, 197, 238, 0.22); }
+    .av-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .cam-badge { position: absolute; bottom: 0; left: 0; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 1px solid #e5e7eb; display: grid; place-items: center; font-size: 13px; }
+    .wp-name-box { position: relative; height: 48px; background: #f5f6f8; border-radius: 999px; border: 1.5px solid transparent; display: flex; align-items: center; padding: 0 18px 0 42px; margin-top: 8px; }
+    .wp-name-box.error { border-color: #ef4444; background: #fef2f2; }
+    .wp-name-box input { width: 100%; border: 0; background: transparent; outline: none; font-size: 15px; font-weight: 700; color: #111827; text-align: center; }
+    .wp-clear-btn { position: absolute; left: 12px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: #d1d5db; color: #fff; font-size: 11px; cursor: pointer; }
+    .wp-gender-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    .wp-gender-grid.error .wp-gender-btn { border-color: #ef4444; }
+    .wp-gender-btn { height: 50px; border-radius: 14px; border: 1.5px solid #e5e7eb; background: #f9fafb; font-size: 15px; font-weight: 700; color: #374151; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+    .wp-gender-btn.active { border-color: #22c5ee; background: #ecfeff; color: #0e7490; }
+    .wp-gender-btn:disabled { opacity: 0.72; cursor: not-allowed; }
+    .wp-gender-note { text-align: center; font-size: 12px; color: #9ca3af; margin: 10px 0 18px; }
+    .wp-country-wrap { display: flex; justify-content: center; margin-bottom: 12px; }
+    .wp-country-btn { height: 44px; padding: 0 20px; border-radius: 999px; border: 1.5px solid #e5e7eb; background: #f9fafb; color: #111827; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .wp-country-wrap.error .wp-country-btn { border-color: #ef4444; background: #fef2f2; }
+    .wp-country-btn.picked { border-color: #22c5ee; background: #ecfeff; }
+    .error-msg { min-height: 18px; text-align: center; font-size: 12px; font-weight: 800; color: #dc2626; margin: 2px 0 10px; }
+
+    /* =====================================================
+       4) القوائم الخمس الرئيسية (مطابقة للصور)
+       ===================================================== */
+    .main-shell { padding-bottom: 92px; background: #f7f8fa; }
+
+    /* 4.1) ZenoPlay - الألعاب الترفيهية */
+    .zp-top-banner {
+      background: linear-gradient(180deg, #e5d8c5 0%, #f5efe6 60%, #f7f8fa 100%);
+      padding: 14px 14px 12px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .zp-top-left { display: flex; align-items: center; gap: 10px; }
+    .zp-top-avatar { width: 42px; height: 42px; border-radius: 50%; background: #1f2937; color: #fff; display: grid; place-items: center; font-size: 20px; overflow: hidden; border: 2px solid #fff; cursor: pointer; }
+    .zp-top-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .zp-coin-pill {
+      background: #fff; border-radius: 999px; padding: 5px 12px;
+      display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .zp-top-right { display: flex; gap: 10px; }
+    .zp-mini-badge { display: flex; flex-direction: column; align-items: center; font-size: 10px; font-weight: 800; color: #475569; gap: 3px; }
+    .zp-mini-ico { width: 38px; height: 38px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 18px; box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+
+    .zp-shortcuts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 6px 14px 14px; text-align: center; }
+    .zp-sc { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: #374151; cursor: pointer; }
+    .zp-sc-circle { width: 52px; height: 52px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); position: relative; }
+    .red-dot { position: absolute; top: 1px; right: 1px; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; border: 1.5px solid #fff; }
+
+    .zp-sec-head { display: flex; align-items: center; justify-content: space-between; padding: 0 14px 10px; }
+    .zp-sec-head h2 { margin: 0; font-size: 22px; font-weight: 900; color: #111827; }
+    .zp-room-chip { background: #fff; border: 1px solid #e5e7eb; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; color: #374151; cursor: pointer; }
+
+    .zp-recent { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 0 14px 14px; scrollbar-width: none; }
+    .zp-recent::-webkit-scrollbar { display: none; }
+    .zp-recent-lbl { flex: 0 0 auto; font-size: 11px; color: #6b7280; font-weight: 700; }
+    .zp-rec-item { flex: 0 0 auto; background: #fff; border: 1px solid #eef0f4; border-radius: 10px; padding: 5px 10px; font-size: 11px; font-weight: 800; color: #1f2937; cursor: pointer; }
+
+    .games-list { padding: 0 14px; display: flex; flex-direction: column; gap: 10px; }
+    .game-wide {
+      border-radius: 18px; padding: 18px 16px; color: #fff; display: flex; align-items: center; justify-content: space-between;
+      font-size: 19px; font-weight: 900; box-shadow: 0 6px 16px rgba(0,0,0,0.08); cursor: pointer; position: relative;
+    }
+    .gw-orange { background: linear-gradient(135deg, #f59e0b, #fb923c); }
+    .gw-red { background: linear-gradient(135deg, #c2410c, #ef4444); }
+    .game-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .game-card {
+      border-radius: 18px; padding: 16px 12px; color: #fff; min-height: 92px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      font-size: 15px; font-weight: 900; box-shadow: 0 6px 14px rgba(0,0,0,0.08); cursor: pointer; position: relative;
+    }
+    .gc-blue { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+    .gc-green { background: linear-gradient(135deg, #65a30d, #a3e635); }
+    .gc-gold { background: linear-gradient(135deg, #d97706, #fbbf24); }
+    .gc-indigo { background: linear-gradient(135deg, #4f46e5, #818cf8); }
+    .gc-purple { background: linear-gradient(135deg, #7e22ce, #c084fc); }
+    .gc-olive { background: linear-gradient(135deg, #a16207, #eab308); }
+    .game-tag { position: absolute; top: 8px; left: 8px; background: rgba(255,255,255,0.28); font-size: 10px; padding: 2px 7px; border-radius: 999px; }
+    .game-ico { font-size: 28px; align-self: flex-end; }
+
+    /* 4.2) الغرف الصوتية */
+    .rooms-page-top { padding: 16px 16px 10px; background: #fff; display: flex; align-items: center; justify-content: space-between; }
+    .rtabs { display: flex; gap: 16px; align-items: center; }
+    .rtab { background: none; border: 0; font-size: 17px; font-weight: 800; color: #9ca3af; cursor: pointer; }
+    .rtab.active { color: #111827; font-size: 22px; }
+    .rtab-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-circle-btn { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #f3f4f6; display: grid; place-items: center; font-size: 16px; cursor: pointer; }
+    .icon-circle-btn.cyan { background: #22c5ee; color: #fff; font-weight: 900; }
+
+    .my-room-banner {
+      margin: 12px 14px; background: #fff; border-radius: 18px; padding: 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04); position: relative; cursor: pointer;
+    }
+    .mr-tag { position: absolute; top: 8px; left: 8px; background: #fb923c; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .mr-info { display: flex; align-items: center; gap: 12px; }
+    .mr-logo { width: 52px; height: 52px; border-radius: 14px; background: #111; color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 900; text-align: center; line-height: 1.1; }
+    .mr-title { font-size: 16px; font-weight: 900; color: #111827; }
+    .mr-sub { font-size: 11px; color: #6b7280; margin-top: 4px; }
+
+    .sub-rtabs { display: flex; gap: 18px; padding: 8px 16px 12px; }
+    .sub-rtab { background: none; border: 0; font-size: 14px; font-weight: 800; color: #9ca3af; cursor: pointer; }
+    .sub-rtab.active { color: #111827; border-bottom: 3px solid #22c5ee; padding-bottom: 4px; }
+
+    .empty-rooms-box { padding: 42px 20px; text-align: center; color: #9ca3af; }
+    .empty-mascot { font-size: 62px; margin-bottom: 10px; }
+    .find-rooms-btn { margin-top: 14px; background: #22c5ee; color: #fff; border: 0; border-radius: 999px; padding: 11px 32px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .room-card { margin: 0 14px 10px; background: #fff; border-radius: 16px; padding: 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.03); cursor: pointer; }
+
+    /* 4.3) الرسائل */
+    .msg-top { padding: 16px; background: #fff; display: flex; align-items: center; justify-content: space-between; }
+    .msg-title { font-size: 22px; font-weight: 900; color: #111827; display: flex; align-items: center; gap: 8px; }
+    .msg-list { background: #fff; }
+    .msg-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #f3f4f6; cursor: pointer; }
+    .msg-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .msg-av { width: 48px; height: 48px; border-radius: 50%; background: #e5e7eb; display: grid; place-items: center; font-size: 22px; position: relative; flex: 0 0 auto; }
+    .msg-badge { position: absolute; top: -2px; left: -2px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; border-radius: 999px; padding: 1px 6px; border: 1.5px solid #fff; }
+    .msg-name { font-size: 14px; font-weight: 800; color: #111827; }
+    .msg-preview { font-size: 12px; color: #6b7280; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+    .msg-time { font-size: 11px; color: #9ca3af; flex: 0 0 auto; }
+
+    /* 4.4) الاكتشاف */
+    .disc-top { padding: 18px 16px 12px; font-size: 24px; font-weight: 900; color: #111827; }
+    .moments-bar { margin: 0 14px 16px; background: #fff; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.04); cursor: pointer; }
+    .disc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 14px; }
+    .disc-card { background: #fff; border-radius: 18px; padding: 18px 10px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.03); cursor: pointer; }
+    .disc-ico { font-size: 32px; margin-bottom: 8px; }
+    .disc-lbl { font-size: 13px; font-weight: 800; color: #111827; }
+
+    /* 4.5) أنا */
+    .me-hero {
+      background: linear-gradient(180deg, #cfd4dc 0%, #f3f4f6 100%);
+      padding: 24px 16px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .me-info { flex: 1; }
+    .me-name { font-size: 22px; font-weight: 900; color: #111827; }
+    .me-lv-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; font-weight: 800; color: #374151; }
+    .me-bar { flex: 1; height: 6px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .me-bar-fill { width: 38%; height: 100%; background: linear-gradient(90deg, #f59e0b, #fbbf24); border-radius: 999px; }
+    .me-avatar { width: 66px; height: 66px; border-radius: 18px; background: #1f2937; color: #fff; display: grid; place-items: center; font-size: 30px; overflow: hidden; border: 2px solid #fff; cursor: pointer; }
+    .me-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .me-shortcuts { background: #fff; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 14px 10px; text-align: center; margin-bottom: 10px; }
+    .me-sc { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #111827; cursor: pointer; }
+    .me-sc-ico { font-size: 28px; }
+
+    .me-group { background: #fff; margin-bottom: 10px; }
+    .me-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #f3f4f6; cursor: pointer; }
+    .me-row-right { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; color: #111827; }
+    .me-row-left { font-size: 12px; color: #9ca3af; font-weight: 700; }
+
+    /* الكبسولة العائمة للغرفة النشطة */
+    .floating-room {
+      position: fixed; bottom: 80px; left: 14px;
+      background: #fff; border-radius: 999px; padding: 5px 12px 5px 6px;
+      display: none; align-items: center; gap: 8px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.16); z-index: 40;
+    }
+    .floating-room.show { display: flex; }
+    .fr-power { width: 28px; height: 28px; border-radius: 50%; border: 0; background: #22c5ee; color: #fff; font-size: 13px; cursor: pointer; }
+    .fr-name { font-size: 12px; font-weight: 900; color: #111827; }
+    .fr-logo { width: 32px; height: 32px; border-radius: 50%; background: #111; color: #fff; display: grid; place-items: center; font-size: 8px; font-weight: 900; }
+
+    /* الشريط السفلي الثابت (5 تبويبات مطابقة للصور) */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 440px; height: 66px;
+      background: #ffffff; border-top: 1px solid #eef0f4;
+      display: none; grid-template-columns: repeat(5, 1fr); align-items: center; z-index: 35;
+    }
+    .bottom-nav.show { display: grid; }
+    .nav-btn { background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: #9ca3af; cursor: pointer; position: relative; }
+    .nav-btn.active { color: #111827; }
+    .nav-ico { font-size: 21px; line-height: 1; }
+    .nav-badge { position: absolute; top: -4px; right: 14px; background: #ef4444; color: #fff; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 999px; }
+
+    /* قائمة اختيار العلم */
+    .sheet-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(6px); display: none; align-items: flex-end; z-index: 60; }
+    .sheet-backdrop.open { display: flex; }
+    .sheet { width: 100%; max-width: 440px; margin: 0 auto; max-height: 82dvh; background: linear-gradient(180deg, #0f172a 0%, #090d1a 100%); color: #f8fafc; border-radius: 28px 28px 0 0; padding: 16px 16px 24px; display: flex; flex-direction: column; }
+    .sheet-handle { width: 44px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.24); margin: 0 auto 14px; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .sheet-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .sheet-close { background: rgba(255,255,255,0.12); border: 0; color: #fff; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
+    .search-box { width: 100%; height: 44px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08); color: #fff; padding: 0 14px; font-size: 14px; outline: none; margin-bottom: 12px; }
+    .country-list { overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+    .country-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-radius: 15px; background: rgba(255,255,255,0.05); cursor: pointer; font-weight: 700; font-size: 14px; }
+    .country-item.selected { border: 1px solid #22c5ee; background: rgba(34, 197, 238, 0.18); }
+    .country-item-left { display: flex; align-items: center; gap: 12px; }
+    .country-code { font-size: 11px; color: #94a3b8; }
+
+    /* نافذة القواعد */
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 70; }
+    .modal.open { display: flex; }
+    .modal-card { width: 100%; max-width: 340px; background: #fff; border-radius: 16px; padding: 18px; text-align: center; }
+    .modal-card h3 { margin: 0 0 8px; font-size: 16px; }
+    .modal-card p { margin: 0 0 14px; color: #6b7280; font-size: 13px; line-height: 1.6; }
+    .modal-card button { width: 100%; height: 40px; border: 0; border-radius: 999px; background: #22c5ee; color: #fff; font-weight: 700; cursor: pointer; }
+  
+    .auth-modal { position: fixed; inset: 0; background: rgba(7,8,12,0.72); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 95; }
+    .auth-modal.open { display: flex; }
+    .auth-box { width: 100%; max-width: 370px; background: #101117; color: #f8fafc; border: 1px solid rgba(34,197,238,0.35); border-radius: 22px; padding: 18px; }
+    .auth-box h3 { margin: 0 0 6px; font-size: 18px; font-weight: 900; }
+    .auth-box p { margin: 0 0 12px; font-size: 12px; color: #94a3b8; line-height: 1.5; }
+    .auth-inp { width: 100%; height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16); background: #171923; color: #fff; padding: 0 12px; margin-bottom: 10px; outline: none; font-size: 13px; }
+    .auth-row-btns { display: flex; gap: 8px; }
+    .auth-go { flex: 1; height: 42px; border: 0; border-radius: 999px; background: #22c5ee; color: #fff; font-weight: 800; cursor: pointer; }
+    .auth-sec { height: 42px; padding: 0 14px; border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; background: transparent; color: #fff; font-weight: 700; cursor: pointer; }
+    .auth-err { min-height: 18px; font-size: 12px; color: #f87171; font-weight: 700; margin-bottom: 8px; }
+
+    .room-modal { position: fixed; inset: 0; background: rgba(7,8,12,0.78); backdrop-filter: blur(8px); display: none; align-items: flex-end; justify-content: center; z-index: 85; }
+    .room-modal.open { display: flex; }
+    .room-sheet { width: 100%; max-width: 440px; max-height: 90dvh; background: #101117; color: #f8fafc; border-radius: 26px 26px 0 0; border: 1px solid rgba(255,77,45,0.28); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .rm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .rm-title { font-size: 18px; font-weight: 900; }
+    .rm-sub { font-size: 11px; color: #94a3b8; }
+    .rm-close { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.12); color: #fff; font-size: 16px; cursor: pointer; }
+    .rm-voice-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 16px; }
+    .rm-btn { flex: 1; min-width: 88px; height: 38px; border: 0; border-radius: 999px; font-weight: 800; font-size: 12px; color: #fff; cursor: pointer; }
+    .rm-btn.go { background: #16a34a; }
+    .rm-btn.mute { background: #334155; }
+    .rm-btn.leave { background: #dc2626; }
+    .rm-msgs { height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; background: #090a0e; border-radius: 16px; padding: 10px; border: 1px solid rgba(255,255,255,0.07); }
+    .rm-msg { background: #171923; padding: 8px 11px; border-radius: 12px; font-size: 13px; }
+    .rm-msg-who { font-size: 11px; color: #fb923c; font-weight: 800; margin-bottom: 2px; }
+    .rm-form { display: flex; gap: 8px; }
+    .rm-input { flex: 1; height: 42px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14); background: #171923; color: #fff; padding: 0 14px; outline: none; }
+    .rm-send { height: 42px; padding: 0 18px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #ff3b1f, #ff7a1a); color: #fff; font-weight: 800; cursor: pointer; }
+
+    .game-modal { position: fixed; inset: 0; background: rgba(2,6,23,0.75); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 90; }
+    .game-modal.open { display: flex; }
+    .game-box { width: 100%; max-width: 380px; background: #11131a; color: #f8fafc; border: 1px solid rgba(255,77,45,0.35); border-radius: 22px; padding: 18px; }
+    .game-box h3 { margin: 0 0 6px; font-size: 18px; font-weight: 900; }
+    .game-box p { margin: 0 0 12px; font-size: 13px; color: #cbd5e1; line-height: 1.6; }
+    .game-stat { background: rgba(255,255,255,0.06); border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 700; }
+    .game-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .game-btn { flex: 1; height: 42px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #ff3b1f, #ff7a1a); color: #fff; font-weight: 800; cursor: pointer; }
+    .game-btn-sec { height: 42px; padding: 0 16px; border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; background: rgba(255,255,255,0.08); color: #fff; font-weight: 700; cursor: pointer; }
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.22.0.js"></script>
+</head>
+<body>
+
+  <!-- 1) قائمة التسجيل -->
+  <section id="screen-login" class="screen login-page active">
+    <div class="top"><button class="rules-btn" onclick="openModal(true)">القواعد</button></div>
+    <div class="brand-area">
+      <h1 class="brand">ZenoPlay</h1>
+      <div class="tagline">ألعاب إجتماعية &amp; دردشات صوتية</div>
+    </div>
+    <div class="bottom-area">
+      <button class="auth-row" onclick="login('guest')"><span class="icon-right"><span class="guest-icon"></span></span><span>زائر</span></button>
+      <button class="auth-row" onclick="login('google')"><span class="last-tag">آخر تسجيل</span><span class="icon-right"><span class="g-mark">G</span></span><span>Sign in with Google</span></button>
+      <div class="social-circles">
+        <button class="circle-btn" onclick="login('phone')"><span class="phone-rect"></span></button>
+        <button class="circle-btn x-mark" onclick="login('x')">𝕏</button>
+        <button class="circle-btn fb-mark" onclick="login('facebook')">f</button>
+      </div>
+      <div class="footer">بالمتابعة، أنت توافق على <span>شروط الخدمة</span> و <span>سياسة الخصوصية</span> في زينو بلاي</div>
+    </div>
+  </section>
+
+  <!-- 2) تاريخ الميلاد -->
+  <section id="screen-dob" class="screen dob-page">
+    <div class="header"><h1>مرحباً بك في ZenoPlay~</h1><p>الرجاء تعبئة بيانات تاريخ الميلاد</p></div>
+    <div class="picker-wrap">
+      <div class="picker-highlight"></div>
+      <div class="wheel" id="wheel-day"></div>
+      <div class="wheel" id="wheel-month"></div>
+      <div class="wheel" id="wheel-year"></div>
+    </div>
+    <div><div class="note">لن يتم نشر تاريخ ميلادك</div><button class="confirm-btn" onclick="saveDob()">تأكيد</button></div>
+  </section>
+
+  <!-- 3) إعداد الملف الشخصي الإلزامي -->
+  <section id="screen-profile" class="screen profile-page">
+    <div>
+      <div class="wp-header"><h1>مرحباً بك في ZenoPlay~</h1><p>تحسين ملفك الشخصي والتعرف على المزيد من الأصدقاء</p></div>
+      <div class="wp-avatar-strip" id="avatar-strip"></div>
+      <input type="file" id="avatar-file" accept="image/*" hidden onchange="onAvatarUpload(event)" />
+      <div class="wp-name-box" id="card-name">
+        <input id="profile-name" type="text" placeholder="أدخل اسمك" maxlength="24" oninput="clearError()" />
+        <button type="button" class="wp-clear-btn" onclick="clearName()">✕</button>
+      </div>
+      <div class="wp-gender-grid" id="card-gender">
+        <button type="button" class="wp-gender-btn" id="g-male" onclick="pickGender('male')"><span>♂</span> ذكر</button>
+        <button type="button" class="wp-gender-btn" id="g-female" onclick="pickGender('female')"><span>♀</span> أنثى</button>
+      </div>
+      <div class="wp-gender-note">لا يمكن تغيير الجنس بعد تقديمه</div>
+      <div class="wp-country-wrap" id="card-country">
+        <button type="button" class="wp-country-btn" id="country-picker-btn" onclick="openCountrySheet(true)">
+          <span id="selected-flag">🌐</span><span id="selected-country-name">اختر الدولة</span><span>▾</span>
+        </button>
+      </div>
+    </div>
+    <div><div class="error-msg" id="error-msg"></div><button type="button" class="wp-save-btn" onclick="saveProfile()">حفظ</button></div>
+  </section>
+
+  <!-- 4.1) ZenoPlay - الألعاب الترفيهية -->
+  <section id="screen-games" class="screen main-shell">
+    <div class="zp-top-banner">
+      <div class="zp-top-left">
+        <div class="zp-top-avatar" id="zp-top-av" onclick="openTab('screen-me')">🧑🏽</div>
+        <div class="zp-coin-pill">🪙 <span id="zp-coins">93</span> +</div>
+      </div>
+      <div class="zp-top-right">
+        <div class="zp-mini-badge"><span class="zp-mini-ico">🛡️</span><span>الأساطير</span></div>
+        <div class="zp-mini-badge"><span class="zp-mini-ico">⭐</span><span>الأنشطة</span></div>
+      </div>
+    </div>
+
+    <div class="zp-shortcuts">
+      <div class="zp-sc" onclick="openModalInfo('المرتبة','قائمة المتصدرين لهذا الأسبوع')"><div class="zp-sc-circle">👑</div><span>المرتبة</span></div>
+      <div class="zp-sc" onclick="openModalInfo('بطاقة المرح','مكافآت يومية حصرية')"><div class="zp-sc-circle">🎟️<span class="red-dot"></span></div><span>بطاقة المرح</span></div>
+      <div class="zp-sc" onclick="openModalInfo('المهمات','أكمل المهام واجمع العملات')"><div class="zp-sc-circle">📋<span class="red-dot"></span></div><span>المهمات</span></div>
+      <div class="zp-sc" onclick="openModalInfo('يلعب الأصدقاء','شاهد أصدقاءك المتصلين الآن')"><div class="zp-sc-circle">🎮</div><span>يلعب الأصدقاء</span></div>
+    </div>
+
+    <div class="zp-sec-head">
+      <h2>العاب ترفيهية</h2>
+      <button type="button" class="zp-room-chip" onclick="openTab('screen-rooms')">غرف الألعاب</button>
+    </div>
+
+    <div class="zp-recent">
+      <span class="zp-recent-lbl">لعبت مؤخراً:</span>
+      <span class="zp-rec-item" onclick="openModalInfo('محاكي الطيران','جاري التحميل...')">محاكي الطيران</span>
+      <span class="zp-rec-item" onclick="openModalInfo('كيرم','جاري التحميل...')">كيرم</span>
+      <span class="zp-rec-item" onclick="openModalInfo('Bingo','جاري التحميل...')">Bingo</span>
+      <span class="zp-rec-item" onclick="openModalInfo('تقليد الأصوات','جاري التحميل...')">تقليد الأصوات</span>
+    </div>
+
+    <div class="games-list">
+      <div class="game-wide gw-orange" onclick="openModalInfo('محاكي محطة الوقود','ابدأ التحدي الآن')">
+        <span>محاكي محطة الوقود</span><span class="game-ico">⛽</span>
+      </div>
+      <div class="game-wide gw-red" onclick="openModalInfo('تقليد الأصوات','تحدي الصوت المباشر')">
+        <span class="game-tag">جديد</span><span>تقليد الأصوات</span><span class="game-ico">🎤</span>
+      </div>
+      <div class="game-grid-2">
+        <div class="game-card gc-blue" onclick="openModalInfo('محاكي الطيران','جاهز للإقلاع')"><span>محاكي الطيران</span><span class="game-ico">✈️</span></div>
+        <div class="game-card gc-green" onclick="openModalInfo('محاكي المزرعة','اعتنِ بمزرعتك')"><span>محاكي المزرعة</span><span class="game-ico">🐄</span></div>
+        <div class="game-card gc-gold" onclick="openModalInfo('ملك التخفي','هل تستطيع الهرب؟')"><span>ملك التخفي</span><span class="game-ico">🎭</span></div>
+        <div class="game-card gc-indigo" onclick="openModalInfo('محاكي التوصيل','أسرع وطوّر')"><span class="game-tag">أسرع وطوّر</span><span>محاكي التوصيل</span><span class="game-ico">🛵</span></div>
+        <div class="game-card gc-olive" onclick="openModalInfo('القرد وحارس الأمن','سباق الهروب')"><span>القرد وحارس الأمن</span><span class="game-ico">🐒</span></div>
+        <div class="game-card gc-purple" onclick="openModalInfo('تمويه الاختباء','اختبئ بذكاء')"><span>تمويه الاختباء</span><span class="game-ico">🕵️</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4.2) الغرف الصوتية -->
+  <section id="screen-rooms" class="screen main-shell">
+    <div class="rooms-page-top">
+      <div class="rtabs">
+        <button type="button" class="rtab active" id="rtab-mine" onclick="setRoomMainTab('mine')">غرفتي</button>
+        <button type="button" class="rtab" id="rtab-all" onclick="setRoomMainTab('all')">الكل</button>
+        <button type="button" class="rtab" id="rtab-hot" onclick="setRoomMainTab('hot')">الشائعة</button>
+      </div>
+      <div class="rtab-actions">
+        <button type="button" class="icon-circle-btn" onclick="openModalInfo('بحث','ابحث بالاسم أو رقم الغرفة')">🔍</button>
+        <button type="button" class="icon-circle-btn cyan" onclick="quickCreateRoom()">+</button>
+      </div>
+    </div>
+
+    <div class="my-room-banner" onclick="openModalInfo('غرفة كش ملك','أهلاً بك في غرفتك الصوتية')">
+      <span class="mr-tag">غرفتي</span>
+      <div class="mr-info">
+        <div class="mr-logo">كش<br>ملك</div>
+        <div>
+          <div class="mr-title">كش ملك</div>
+          <div class="mr-sub">الأصدقاء • 4 أونلاين</div>
+        </div>
+      </div>
+      <span>‹</span>
+    </div>
+
+    <div class="sub-rtabs">
+      <button type="button" class="sub-rtab active" id="srt-recent" onclick="setSubRoomTab('recent')">مؤخراً</button>
+      <button type="button" class="sub-rtab" id="srt-joined" onclick="setSubRoomTab('joined')">منضم لها</button>
+      <button type="button" class="sub-rtab" id="srt-follow" onclick="setSubRoomTab('follow')">متابعة</button>
+    </div>
+
+    <div id="rooms-body"></div>
+  </section>
+
+  <!-- 4.3) الرسائل -->
+  <section id="screen-messages" class="screen main-shell">
+    <div class="msg-top">
+      <div class="msg-title">غير متصل <span style="font-size:15px;">🏠</span></div>
+      <div class="rtab-actions">
+        <button type="button" class="icon-circle-btn" onclick="openModalInfo('إضافة صديق','ابحث بالمعرّف لإضافة أصدقاء')">👥</button>
+        <button type="button" class="icon-circle-btn" onclick="openModalInfo('إنشاء محادثة','ابدأ محادثة جديدة')">+</button>
+      </div>
+    </div>
+    <div class="msg-list">
+      <div class="msg-row" onclick="openModalInfo('عهد الأصدقاء','محادثة جماعية')"><div class="msg-left"><div class="msg-av">🐱</div><div><div class="msg-name">عهد الأصدقاء ❤️</div><div class="msg-preview">ي لولو ي حلوتك</div></div></div><div class="msg-time">02:48</div></div>
+      <div class="msg-row" onclick="openModalInfo('القبيلة','إشعار قبيلة')"><div class="msg-left"><div class="msg-av">🔥</div><div><div class="msg-name">Dominion <span style="color:#f59e0b;font-size:11px;">(القبيلة)</span></div><div class="msg-preview">أرسل هدية داخل الغرفة</div></div></div><div class="msg-time">02:42</div></div>
+      <div class="msg-row" onclick="openModalInfo('DONIA','محادثة خاصة')"><div class="msg-left"><div class="msg-av">👩🏻</div><div><div class="msg-name">DONIA 🖤</div><div class="msg-preview">يا رب دوم</div></div></div><div class="msg-time">02:29</div></div>
+      <div class="msg-row" onclick="openModalInfo('سيد بوب','الحساب الرسمي')"><div class="msg-left"><div class="msg-av">🤖<span class="msg-badge">8</span></div><div><div class="msg-name">سيد بوب <span style="color:#06b6d4;font-size:11px;">الحساب الرسمي</span></div><div class="msg-preview">يدعوك صديقك إلى دخول الغرفة</div></div></div><div class="msg-time">02:28</div></div>
+      <div class="msg-row" onclick="openModalInfo('MEME','دعوة غرفة')"><div class="msg-left"><div class="msg-av">💿</div><div><div class="msg-name">MEME♪..</div><div class="msg-preview">[غرفة] كش ملك</div></div></div><div class="msg-time">02:23</div></div>
+    </div>
+  </section>
+
+  <!-- 4.4) الاكتشاف -->
+  <section id="screen-discover" class="screen main-shell">
+    <div class="disc-top">الاكتشاف</div>
+    <div class="moments-bar" onclick="openModalInfo('اللحظات','تصفح منشورات الأصدقاء الآن')">
+      <div style="display:flex;align-items:center;gap:12px;font-weight:800;font-size:16px;"><span style="font-size:26px;">🌀</span><span>اللحظات</span></div>
+      <span>‹</span>
+    </div>
+    <div class="disc-grid">
+      <div class="disc-card" onclick="openModalInfo('المحكمة','قسم المحكمة')"><div class="disc-ico">⚖️</div><div class="disc-lbl">المحكمة</div></div>
+      <div class="disc-card" onclick="openModalInfo('القبيلة','انضم إلى قبيلتك')"><div class="disc-ico">🛡️</div><div class="disc-lbl">القبيلة</div></div>
+      <div class="disc-card" onclick="openModalInfo('الإرشاد','قسم الإرشاد')"><div class="disc-ico">🤝</div><div class="disc-lbl">الإرشاد</div></div>
+      <div class="disc-card" onclick="openModalInfo('الأشخاص','اكتشف أشخاصاً بالقرب منك')"><div class="disc-ico">📍</div><div class="disc-lbl">الأشخاص</div></div>
+    </div>
+  </section>
+
+  <!-- 4.5) أنا -->
+  <section id="screen-me" class="screen main-shell">
+    <div class="me-hero">
+      <div class="me-info">
+        <div class="me-name" id="me-name">عَمرُو ؟</div>
+        <div class="me-lv-row"><span>Lv.98</span><div class="me-bar"><div class="me-bar-fill"></div></div><span>393/1030</span></div>
+      </div>
+      <div class="me-avatar" id="me-avatar" onclick="showScreen('screen-profile')">🧑🏽</div>
+    </div>
+
+    <div class="me-shortcuts">
+      <div class="me-sc" onclick="openModalInfo('VIP','تخفيضات لوقت محدد')"><span class="me-sc-ico">💎</span><span>VIP</span></div>
+      <div class="me-sc" onclick="openModalInfo('المتجر','إطارات ومؤثرات')"><span class="me-sc-ico">🛍️</span><span>المتجر</span></div>
+      <div class="me-sc" onclick="openModalInfo('لعبة Show','جديد')"><span class="me-sc-ico">👕</span><span>لعبة Show</span></div>
+      <div class="me-sc" onclick="openModalInfo('بيتي','تخصيص الغرفة')"><span class="me-sc-ico">🏠</span><span>بيتي</span></div>
+    </div>
+
+    <div class="me-group">
+      <div class="me-row" onclick="openModalInfo('لحظاتي','منشوراتك')"><div class="me-row-right"><span>🖼️</span><span>لحظاتي</span></div><span class="me-row-left">‹</span></div>
+      <div class="me-row" onclick="openModalInfo('النتائج','إنجازاتك')"><div class="me-row-right"><span>🏆</span><span>النتائج</span></div><span class="me-row-left">‹</span></div>
+      <div class="me-row" onclick="openModalInfo('الزوار','1 زائر جديد')"><div class="me-row-right"><span>👁️</span><span>الزوار</span></div><span class="me-row-left" style="color:#f59e0b;">1 الزوار الجدد ‹</span></div>
+    </div>
+
+    <div class="me-group">
+      <div class="me-row" onclick="openModalInfo('الباقة الشهرية','المزايا الشهرية')"><div class="me-row-right"><span>👑</span><span>الباقة الشهرية</span></div><span class="me-row-left">‹</span></div>
+      <div class="me-row" onclick="openModalInfo('نوبل','عضوية نوبل')"><div class="me-row-right"><span>⭐</span><span>نوبل</span></div><span class="me-row-left">‹</span></div>
+      <div class="me-row" onclick="openModalInfo('أي دي مميز','احجز رقمك المميز')"><div class="me-row-right"><span>🆔</span><span>أي دي مميز</span></div><span class="me-row-left">‹</span></div>
+      <div class="me-row" onclick="openModalInfo('الشارة','شاراتك')"><div class="me-row-right"><span>🏅</span><span>الشارة</span></div><span class="me-row-left">‹</span></div>
+      <div class="me-row" onclick="openModalInfo('دعوة الأصدقاء','شارك الرابط')"><div class="me-row-right"><span>👥</span><span>دعوة الأصدقاء</span></div><span class="me-row-left">‹</span></div>
+      <div class="me-row" onclick="openModalInfo('مساهمة','سجل المساهمات')"><div class="me-row-right"><span>📝</span><span>مساهمة</span></div><span class="me-row-left">‹</span></div>
+    </div>
+
+    <div class="me-group">
+      <div class="me-row" onclick="openModalInfo('اللغة','العربية')"><div class="me-row-right"><span>🌐</span><span>اللغة</span></div><span class="me-row-left">العربية ‹</span></div>
+      <div class="me-row" onclick="openModalInfo('وضع رقابة الوالدين','إعدادات الأمان')"><div class="me-row-right"><span>🛡️</span><span>وضع رقابة الوالدين</span></div><span class="me-row-left">‹</span></div>
+      <div class="me-row" onclick="openModalInfo('مركز المساعدة','الدعم الفني')"><div class="me-row-right"><span>🎧</span><span>مركز المساعدة</span></div><span class="me-row-left">‹</span></div>
+      <div class="me-row" onclick="openModalInfo('مركز الحماية','حماية الحساب')"><div class="me-row-right"><span>✅</span><span>مركز الحماية</span></div><span class="me-row-left">‹</span></div>
+      <div class="me-row" onclick="showScreen('screen-profile')"><div class="me-row-right"><span>⚙️</span><span>الإعدادات</span></div><span class="me-row-left">‹</span></div>
+    </div>
+  </section>
+
+  <!-- الكبسولة العائمة للغرفة النشطة -->
+  <div class="floating-room" id="floating-room">
+    <button type="button" class="fr-power" onclick="toggleFloatingRoom(false)" title="مغادرة">⏻</button>
+    <span class="fr-name" onclick="openModalInfo('غرفة كش ملك','العودة إلى الغرفة النشطة')">كش ملك</span>
+    <span class="fr-logo">كش<br>ملك</span>
+  </div>
+
+  <!-- الشريط السفلي الثابت (5 تبويبات) -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <button type="button" class="nav-btn" id="nav-me" onclick="openTab('screen-me')"><span class="nav-ico">😊</span><span>أنا</span></button>
+    <button type="button" class="nav-btn" id="nav-discover" onclick="openTab('screen-discover')"><span class="nav-ico">🎁</span><span>الاكتشاف</span></button>
+    <button type="button" class="nav-btn" id="nav-messages" onclick="openTab('screen-messages')"><span class="nav-ico">🔔</span><span class="nav-badge">14</span><span>الرسائل</span></button>
+    <button type="button" class="nav-btn" id="nav-rooms" onclick="openTab('screen-rooms')"><span class="nav-ico">🏛️</span><span>الغرف الصوتية</span></button>
+    <button type="button" class="nav-btn active" id="nav-games" onclick="openTab('screen-games')"><span class="nav-ico">👑</span><span>ZenoPlay</span></button>
+  </nav>
+
+  <!-- قائمة اختيار العلم -->
+  <div class="sheet-backdrop" id="country-sheet" onclick="if(event.target===this)openCountrySheet(false)">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h3>كل دول العالم</h3><button type="button" class="sheet-close" onclick="openCountrySheet(false)">✕</button></div>
+      <input type="text" class="search-box" id="country-search" placeholder="ابحث باسم الدولة أو الرمز..." oninput="renderCountryList()" />
+      <div class="country-list" id="country-list"></div>
+    </div>
+  </div>
+
+  <!-- نافذة القواعد / الإشعارات -->
+  <div class="modal" id="rulesModal" onclick="if(event.target===this)openModal(false)">
+    <div class="modal-card"><h3 id="modal-title">القواعد</h3><p id="modal-body">يرجى الالتزام بقوانين المجتمع والاحترام داخل الغرف الصوتية.</p><button onclick="openModal(false)">موافق</button></div>
+  </div>
+
+  <script>
+    const days = Array.from({ length: 31 }, (_, i) => i + 1);
+    const months = Array.from({ length: 12 }, (_, i) => i + 1);
+    const years = Array.from({ length: 65 }, (_, i) => 2015 - i);
+    const presets = ['🧑🏽', '🧔🏽', '👩🏻', '👱🏻‍♀️', '🧕🏽', '😎'];
+
+    const REGION_CODES = [
+      'AF','AX','AL','DZ','AS','AD','AO','AI','AQ','AG','AR','AM','AW','AU','AT','AZ',
+      'BS','BH','BD','BB','BY','BE','BZ','BJ','BM','BT','BO','BQ','BA','BW','BV','BR',
+      'IO','BN','BG','BF','BI','CV','KH','CM','CA','KY','CF','TD','CL','CN','CX','CC',
+      'CO','KM','CG','CD','CK','CR','CI','HR','CU','CW','CY','CZ','DK','DJ','DM','DO',
+      'EC','EG','SV','GQ','ER','EE','SZ','ET','FK','FO','FJ','FI','FR','GF','PF','TF',
+      'GA','GM','GE','DE','GH','GI','GR','GL','GD','GP','GU','GT','GG','GN','GW','GY',
+      'HT','HM','VA','HN','HK','HU','IS','IN','ID','IR','IQ','IE','IM','IT','JM',
+      'JP','JE','JO','KZ','KE','KI','KP','KR','KW','KG','LA','LV','LB','LS','LR','LY',
+      'LI','LT','LU','MO','MG','MW','MY','MV','ML','MT','MH','MQ','MR','MU','YT','MX',
+      'FM','MD','MC','MN','ME','MS','MA','MZ','MM','NA','NR','NP','NL','NC','NZ','NI',
+      'NE','NG','NU','NF','MK','MP','NO','OM','PK','PW','PS','PA','PG','PY','PE','PH',
+      'PN','PL','PT','PR','QA','RE','RO','RU','RW','BL','SH','KN','LC','MF','PM','VC',
+      'WS','SM','ST','SA','SN','RS','SC','SL','SG','SX','SK','SI','SB','SO','ZA','GS',
+      'SS','ES','LK','SD','SR','SJ','SE','CH','SY','TW','TJ','TZ','TH','TL','TG','TK',
+      'TO','TT','TN','TR','TM','TC','TV','UG','UA','AE','GB','US','UM','UY','UZ','VU',
+      'VE','VN','VG','VI','WF','EH','YE','ZM','ZW'
+    ];
+    const regionNamesAr = new Intl.DisplayNames(['ar'], { type: 'region' });
+    const toFlag = (c) => c.toUpperCase().replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+    const countries = REGION_CODES.map(code => ({ code, flag: toFlag(code), name: regionNamesAr.of(code) || code })).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+
+    let selectedAvatar = presets[0], uploadedAvatarData = null, selectedGender = null, genderLocked = false, selectedCountry = null, wheelsReady = false;
+    let roomMainTab = 'mine', roomSubTab = 'recent';
+    const wDay = document.getElementById('wheel-day'), wMonth = document.getElementById('wheel-month'), wYear = document.getElementById('wheel-year');
+
+    const MAIN_SCREENS = ['screen-games', 'screen-rooms', 'screen-messages', 'screen-discover', 'screen-me'];
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      const isMain = MAIN_SCREENS.includes(id);
+      document.getElementById('bottom-nav').classList.toggle('show', isMain);
+      document.getElementById('floating-room').classList.toggle('show', isMain);
+      if (isMain) syncUserToUI();
+    }
+
+    function openTab(id) {
+      showScreen(id);
+      const map = { 'screen-me': 'nav-me', 'screen-discover': 'nav-discover', 'screen-messages': 'nav-messages', 'screen-rooms': 'nav-rooms', 'screen-games': 'nav-games' };
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (map[id]) document.getElementById(map[id]).classList.add('active');
+      if (id === 'screen-rooms') renderRoomsArea();
+    }
+
+    function toggleFloatingRoom(show) {
+      document.getElementById('floating-room').classList.toggle('show', show);
+    }
+
+    function openModal(show) { document.getElementById('rulesModal').classList.toggle('open', show); }
+    function openModalInfo(title, body) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      openModal(true);
+    }
+
+    function login(type) { localStorage.setItem('zenoplay_login_type', type); showScreen('screen-dob'); initWheels(); }
+
+    function buildWheel(el, items, defVal) {
+      el.innerHTML = items.map(v => `<div class="wheel-item" data-val="${v}">${v}</div>`).join('');
+      el.scrollTop = Math.max(0, items.indexOf(defVal)) * 44;
+      highlightActive(el);
+      el.addEventListener('scroll', () => { clearTimeout(el._t); el._t = setTimeout(() => highlightActive(el), 40); });
+    }
+    function highlightActive(el) { const idx = Math.round(el.scrollTop / 44); el.querySelectorAll('.wheel-item').forEach((it, i) => it.classList.toggle('active', i === idx)); }
+    function getSelected(el) { const idx = Math.round(el.scrollTop / 44); return el.querySelectorAll('.wheel-item')[idx]?.dataset.val || ''; }
+    function initWheels() { if (wheelsReady) return; wheelsReady = true; buildWheel(wDay, days, 11); buildWheel(wMonth, months, 10); buildWheel(wYear, years, 2009); }
+
+    function saveDob() {
+      const d = String(getSelected(wDay)).padStart(2, '0'), m = String(getSelected(wMonth)).padStart(2, '0'), y = getSelected(wYear);
+      localStorage.setItem('zenoplay_dob', `${y}-${m}-${d}`);
+      renderAvatars(); showScreen('screen-profile');
+    }
+
+    function renderAvatars() {
+      const strip = document.getElementById('avatar-strip');
+      strip.innerHTML = presets.map(em => {
+        const active = !uploadedAvatarData && selectedAvatar === em;
+        const cam = active ? `<span class="cam-badge" onclick="event.stopPropagation();document.getElementById('avatar-file').click()">📷</span>` : '';
+        return `<div class="av-wrap ${active ? 'active' : ''}" onclick="pickPreset('${em}')"><div class="av-circle">${em}</div>${cam}</div>`;
+      }).join('');
+      if (uploadedAvatarData) {
+        const n = document.createElement('div'); n.className = 'av-wrap active';
+        n.innerHTML = `<div class="av-circle"><img src="${uploadedAvatarData}" alt="avatar" /></div><span class="cam-badge" onclick="event.stopPropagation();document.getElementById('avatar-file').click()">📷</span>`;
+        strip.prepend(n);
+      }
+    }
+    function pickPreset(em) { uploadedAvatarData = null; selectedAvatar = em; renderAvatars(); }
+    function onAvatarUpload(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { uploadedAvatarData = r.result; renderAvatars(); }; r.readAsDataURL(f); }
+    function clearName() { const inp = document.getElementById('profile-name'); inp.value = ''; inp.focus(); clearError(); }
+    function pickGender(g) { if (genderLocked) return; selectedGender = g; document.getElementById('g-male').classList.toggle('active', g === 'male'); document.getElementById('g-female').classList.toggle('active', g === 'female'); clearError(); }
+
+    function openCountrySheet(open) { document.getElementById('country-sheet').classList.toggle('open', open); if (open) { document.getElementById('country-search').value = ''; renderCountryList(); } }
+    function renderCountryList() {
+      const q = document.getElementById('country-search').value.trim().toLowerCase();
+      const filtered = countries.filter(c => c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q));
+      document.getElementById('country-list').innerHTML = filtered.map(c => `<div class="country-item ${selectedCountry?.code === c.code ? 'selected' : ''}" onclick="selectCountry('${c.code}')"><span class="country-item-left"><span style="font-size:22px;">${c.flag}</span><span>${c.name}</span></span><span class="country-code">${selectedCountry?.code === c.code ? '✓ ' : ''}${c.code}</span></div>`).join('');
+    }
+    function selectCountry(code) { selectedCountry = countries.find(c => c.code === code) || null; if (!selectedCountry) return; document.getElementById('selected-flag').textContent = selectedCountry.flag; document.getElementById('selected-country-name').textContent = selectedCountry.name; document.getElementById('country-picker-btn').classList.add('picked'); clearError(); openCountrySheet(false); }
+    function clearError() { document.getElementById('error-msg').textContent = ''; ['card-name', 'card-gender', 'card-country'].forEach(id => document.getElementById(id).classList.remove('error')); }
+
+    function saveProfile() {
+      clearError();
+      const name = document.getElementById('profile-name').value.trim(), missing = [];
+      if (!name) { missing.push('الاسم'); document.getElementById('card-name').classList.add('error'); }
+      if (!selectedGender) { missing.push('الجنس'); document.getElementById('card-gender').classList.add('error'); }
+      if (!selectedCountry) { missing.push('الدولة والعلم'); document.getElementById('card-country').classList.add('error'); }
+      if (missing.length) { document.getElementById('error-msg').textContent = `لا يمكنك المتابعة قبل تحديد: ${missing.join('، ')}`; return; }
+      genderLocked = true; document.getElementById('g-male').disabled = true; document.getElementById('g-female').disabled = true;
+      localStorage.setItem('zenoplay_profile', JSON.stringify({ name, gender: selectedGender, country: selectedCountry.name, code: selectedCountry.code, flag: selectedCountry.flag, avatar: uploadedAvatarData || selectedAvatar }));
+      openTab('screen-games');
+    }
+
+    function syncUserToUI() {
+      const p = JSON.parse(localStorage.getItem('zenoplay_profile') || 'null');
+      if (!p) return;
+      document.getElementById('me-name').textContent = `${p.name} ${p.flag}`;
+      const avHtml = String(p.avatar).startsWith('data:') ? `<img src="${p.avatar}" alt="av" />` : p.avatar;
+      document.getElementById('zp-top-av').innerHTML = avHtml;
+      document.getElementById('me-avatar').innerHTML = avHtml;
+    }
+
+    function setRoomMainTab(t) { roomMainTab = t; ['mine', 'all', 'hot'].forEach(k => document.getElementById('rtab-' + k).classList.toggle('active', k === t)); renderRoomsArea(); }
+    function setSubRoomTab(t) { roomSubTab = t; ['recent', 'joined', 'follow'].forEach(k => document.getElementById('srt-' + k).classList.toggle('active', k === t)); renderRoomsArea(); }
+
+    function renderRoomsArea() {
+      const box = document.getElementById('rooms-body');
+      if (roomMainTab === 'mine' && roomSubTab === 'recent') {
+        box.innerHTML = `<div class="empty-rooms-box"><div class="empty-mascot">🚪</div><div>لم تدخل أي غرفة بعد</div><button type="button" class="find-rooms-btn" onclick="setRoomMainTab('all')">البحث عن الغرف</button></div>`;
+        return;
+      }
+      const list = [
+        { title: 'كش ملك', sub: 'الأصدقاء • 4 أونلاين', flag: '🇯🇴', id: 'A450034' },
+        { title: 'سهرة عمان', sub: 'تعارف • 120 أونلاين', flag: '🇯🇴', id: 'A307656' },
+        { title: 'تحدي المايك', sub: 'الألعاب • 92 أونلاين', flag: '🇸🇦', id: 'A999111' }
+      ];
+      box.innerHTML = list.map(r => `
+        <div class="room-card" onclick="openModalInfo('${r.title}','دخول الغرفة ${r.id}')">
+          <div><div style="font-weight:900;font-size:15px;">${r.flag} ${r.title}</div><div style="font-size:12px;color:#6b7280;margin-top:4px;">${r.sub}</div></div>
+          <span style="font-size:11px;color:#9ca3af;">ID: ${r.id}</span>
+        </div>
+      `).join('');
+    }
+
+    function quickCreateRoom() {
+      openModalInfo('إنشاء غرفة جديدة', 'سيتم إضافة شاشة إعدادات الغرفة الصوتية في الخطوة التالية.');
+    }
+  
+    const ZENO_CFG = {
+      supabaseUrl: "https://wxymcmzqwjxkupxptbmk.supabase.co",
+      supabaseKey: "sb_publishable_ugmea_GTtEtFy3UO17tcDg_cl7oviLz",
+      agoraAppId: "5bce1eca0c23417faad050e8c2eebffe",
+      redirectTo: window.location.origin + window.location.pathname
+    };
+
+    const sb = window.supabase ? window.supabase.createClient(ZENO_CFG.supabaseUrl, ZENO_CFG.supabaseKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    }) : null;
+
+    const rtcClient = window.AgoraRTC ? window.AgoraRTC.createClient({ mode: "rtc", codec: "vp8" }) : null;
+    let localMic = null, isMuted = false, inVoice = false;
+    const remotePeers = new Map();
+
+    let authMode = "login";
+    let pendingProvider = "google";
+    let activeRoom = { id: "kash-malak", title: "كش ملك", sub: "الأصدقاء • 4 أونلاين" };
+    let msgSub = null;
+    let activeGameName = null;
+    let customRooms = JSON.parse(localStorage.getItem("zeno_custom_rooms") || "[]");
+
+    function getCurrentUserName() {
+      const p = JSON.parse(localStorage.getItem("zenoplay_profile") || "null");
+      return p?.name || "عمرو";
+    }
+
+    function restoreCoins() {
+      const saved = Number(localStorage.getItem("zeno_coins") || 93);
+      const el = document.getElementById("zp-coins");
+      if (el) el.textContent = String(saved);
+    }
+
+    function addCoins(delta) {
+      const next = Number(localStorage.getItem("zeno_coins") || 93) + delta;
+      localStorage.setItem("zeno_coins", String(next));
+      const el = document.getElementById("zp-coins");
+      if (el) el.textContent = String(next);
+      syncCloudState();
+    }
+
+    function openAuthModal(provider) {
+      pendingProvider = provider || "google";
+      authMode = "login";
+      document.getElementById("auth-title").textContent = provider === "google" ? "تسجيل الدخول بحساب Google" : "تسجيل الدخول";
+      document.getElementById("auth-sub").textContent = "أدخل بريدك وكلمة المرور ليتم حفظ حسابك وبياناتك تلقائياً.";
+      document.getElementById("auth-submit-btn").textContent = "دخول";
+      document.getElementById("auth-toggle-btn").textContent = "حساب جديد";
+      document.getElementById("auth-err").textContent = "";
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("open");
+    }
+
+    function toggleAuthMode() {
+      authMode = authMode === "login" ? "signup" : "login";
+      document.getElementById("auth-title").textContent = authMode === "signup" ? "إنشاء حساب جديد" : "تسجيل الدخول";
+      document.getElementById("auth-submit-btn").textContent = authMode === "signup" ? "إنشاء الحساب" : "دخول";
+      document.getElementById("auth-toggle-btn").textContent = authMode === "signup" ? "لدي حساب" : "حساب جديد";
+      document.getElementById("auth-err").textContent = "";
+    }
+
+    async function submitEmailAuth() {
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-pass").value;
+      const errEl = document.getElementById("auth-err");
+      if (!email || password.length < 6) {
+        errEl.textContent = "أدخل بريد صحيح وكلمة مرور 6 أحرف على الأقل.";
+        return;
+      }
+      if (!sb) {
+        errEl.textContent = "تعذر الاتصال بخدمة الحسابات.";
+        return;
+      }
+      errEl.textContent = "جاري التحقق...";
+      try {
+        const res = authMode === "signup"
+          ? await sb.auth.signUp({ email, password })
+          : await sb.auth.signInWithPassword({ email, password });
+        if (res.error) {
+          errEl.textContent = res.error.message || "فشل تسجيل الدخول.";
+          return;
+        }
+        closeAuthModal();
+        await afterAuthenticated(res.data?.user || res.data?.session?.user);
+      } catch (e) {
+        errEl.textContent = "حدث خطأ أثناء الاتصال.";
+      }
+    }
+
+    async function afterAuthenticated(user) {
+      if (user?.id) localStorage.setItem("zenoplay_uid", user.id);
+      if (sb && user?.id) {
+        try {
+          const { data } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+          if (data && data.username) {
+            const prof = {
+              name: data.username,
+              gender: data.gender || "male",
+              country: data.country || "الأردن",
+              code: data.country_code || "JO",
+              flag: data.flag || "🇯🇴",
+              avatar: data.avatar || "🧑🏽"
+            };
+            localStorage.setItem("zenoplay_profile", JSON.stringify(prof));
+            if (data.dob) localStorage.setItem("zenoplay_dob", data.dob);
+            if (typeof data.coins === "number") localStorage.setItem("zeno_coins", String(data.coins));
+            restoreCoins();
+            openTab("screen-games");
+            return;
+          }
+        } catch (_) {}
+      }
+      const savedProfile = JSON.parse(localStorage.getItem("zenoplay_profile") || "null");
+      if (savedProfile && savedProfile.name) {
+        openTab("screen-games");
+      } else {
+        showScreen("screen-dob");
+        initWheels();
+      }
+    }
+
+    window.login = async function(type) {
+      localStorage.setItem("zenoplay_login_type", type);
+      if (type === "guest") {
+        const savedProfile = JSON.parse(localStorage.getItem("zenoplay_profile") || "null");
+        if (savedProfile && savedProfile.name) { openTab("screen-games"); return; }
+        showScreen("screen-dob"); initWheels(); return;
+      }
+      if (type === "google" && sb) {
+        try {
+          const { error } = await sb.auth.signInWithOAuth({
+            provider: "google",
+            options: { redirectTo: ZENO_CFG.redirectTo }
+          });
+          if (!error) return;
+        } catch (_) {}
+      }
+      openAuthModal(type);
+    };
+
+    async function syncCloudState() {
+      if (!sb) return;
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        const uid = session?.user?.id;
+        if (!uid) return;
+        const p = JSON.parse(localStorage.getItem("zenoplay_profile") || "null");
+        if (!p) return;
+        await sb.from("profiles").upsert({
+          id: uid,
+          username: p.name,
+          gender: p.gender,
+          country: p.country,
+          country_code: p.code || "JO",
+          flag: p.flag || "🇯🇴",
+          avatar: String(p.avatar).startsWith("data:") ? "preset" : p.avatar,
+          dob: localStorage.getItem("zenoplay_dob") || null,
+          coins: Number(localStorage.getItem("zeno_coins") || 93)
+        }, { onConflict: "id" });
+      } catch (_) {}
+    }
+
+    const _origSaveProfile = window.saveProfile;
+    window.saveProfile = function() {
+      if (typeof _origSaveProfile === "function") _origSaveProfile();
+      syncCloudState();
+    };
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function updateRoomVoiceUI() {
+      const total = remotePeers.size + (inVoice ? 1 : 0);
+      const status = inVoice ? (isMuted ? "الصوت: مكتوم" : "الصوت: متصل") : "الصوت: مفصول";
+      const sub = document.getElementById("rm-sub");
+      if (sub) sub.textContent = `${status} • ${total} متصل`;
+      const jb = document.getElementById("rm-join-btn");
+      const mb = document.getElementById("rm-mute-btn");
+      const lb = document.getElementById("rm-leave-btn");
+      if (jb) jb.disabled = inVoice;
+      if (mb) { mb.disabled = !inVoice; mb.textContent = isMuted ? "فتح المايك" : "كتم"; }
+      if (lb) lb.disabled = !inVoice;
+    }
+
+    function renderLocalMessages(roomId) {
+      const box = document.getElementById("rm-msgs");
+      const key = "zeno_msgs_" + roomId;
+      const list = JSON.parse(localStorage.getItem(key) || "[]");
+      box.innerHTML = list.map(m => `
+        <div class="rm-msg">
+          <div class="rm-msg-who">${escapeHtml(m.sender || "عضو")}</div>
+          <div>${escapeHtml(m.content || "")}</div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function openRoomModal(room) {
+      activeRoom = room || { id: "kash-malak", title: "كش ملك", sub: "الأصدقاء • 4 أونلاين" };
+      document.getElementById("rm-title").textContent = activeRoom.title || "كش ملك";
+      document.getElementById("roomModal").classList.add("open");
+      updateRoomVoiceUI();
+      renderLocalMessages(activeRoom.id);
+
+      if (sb) {
+        try {
+          const { data } = await sb.from("room_messages")
+            .select("*")
+            .eq("room_id", activeRoom.id)
+            .order("created_at", { ascending: true })
+            .limit(60);
+          if (Array.isArray(data) && data.length) {
+            localStorage.setItem("zeno_msgs_" + activeRoom.id, JSON.stringify(data.map(r => ({
+              sender: r.sender_name || "عضو",
+              content: r.content || ""
+            }))));
+            renderLocalMessages(activeRoom.id);
+          }
+          if (msgSub) await sb.removeChannel(msgSub);
+          msgSub = sb.channel("rm-" + activeRoom.id)
+            .on("postgres_changes", { event: "INSERT", schema: "public", table: "room_messages", filter: `room_id=eq.${activeRoom.id}` }, payload => {
+              const key = "zeno_msgs_" + activeRoom.id;
+              const arr = JSON.parse(localStorage.getItem(key) || "[]");
+              arr.push({ sender: payload.new.sender_name || "عضو", content: payload.new.content || "" });
+              localStorage.setItem(key, JSON.stringify(arr.slice(-80)));
+              renderLocalMessages(activeRoom.id);
+            }).subscribe();
+        } catch (_) {}
+      }
+    }
+
+    function closeRoomModal() {
+      document.getElementById("roomModal").classList.remove("open");
+    }
+
+    async function joinRoomVoice() {
+      if (!rtcClient || inVoice) return;
+      try {
+        const ch = ("zeno_" + activeRoom.id).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 50) || "kash_malak";
+        await rtcClient.join(ZENO_CFG.agoraAppId, ch, null, null);
+        localMic = await window.AgoraRTC.createMicrophoneAudioTrack();
+        await rtcClient.publish([localMic]);
+        inVoice = true;
+        isMuted = false;
+        updateRoomVoiceUI();
+      } catch (e) {
+        openModalInfo("تنبيه الصوت", "تأكد من السماح بإذن الميكروفون في المتصفح (HTTPS).");
+      }
+    }
+
+    async function toggleRoomMute() {
+      if (!localMic) return;
+      isMuted = !isMuted;
+      await localMic.setMuted(isMuted);
+      updateRoomVoiceUI();
+    }
+
+    async function leaveRoomVoice() {
+      try {
+        if (localMic) { localMic.stop(); localMic.close(); localMic = null; }
+        if (rtcClient) await rtcClient.leave();
+      } finally {
+        remotePeers.clear();
+        inVoice = false;
+        isMuted = false;
+        updateRoomVoiceUI();
+      }
+    }
+
+    if (rtcClient) {
+      rtcClient.on("user-published", async (user, mediaType) => {
+        await rtcClient.subscribe(user, mediaType);
+        remotePeers.set(user.uid, user);
+        if (mediaType === "audio" && user.audioTrack) user.audioTrack.play();
+        updateRoomVoiceUI();
+      });
+      rtcClient.on("user-unpublished", u => { remotePeers.delete(u.uid); updateRoomVoiceUI(); });
+      rtcClient.on("user-left", u => { remotePeers.delete(u.uid); updateRoomVoiceUI(); });
+    }
+
+    async function sendRoomMessage(e) {
+      e.preventDefault();
+      const inp = document.getElementById("rm-input");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      const sender = getCurrentUserName();
+
+      const key = "zeno_msgs_" + activeRoom.id;
+      const arr = JSON.parse(localStorage.getItem(key) || "[]");
+      arr.push({ sender, content: text });
+      localStorage.setItem(key, JSON.stringify(arr.slice(-80)));
+      renderLocalMessages(activeRoom.id);
+
+      if (sb) {
+        try {
+          await sb.from("room_messages").insert({
+            room_id: activeRoom.id,
+            sender_name: sender,
+            content: text
+          });
+        } catch (_) {}
+      }
+    }
+
+    window.renderRoomsArea = function() {
+      const box = document.getElementById("rooms-body");
+      const baseRooms = [
+        { id: "kash-malak", title: "كش ملك", sub: "الأصدقاء • 4 أونلاين", flag: "🇯🇴", code: "A450034" },
+        { id: "amman-night", title: "سهرة عمان", sub: "تعارف • 120 أونلاين", flag: "🇯🇴", code: "A307656" },
+        { id: "mic-challenge", title: "تحدي المايك", sub: "الألعاب • 92 أونلاين", flag: "🇸🇦", code: "A999111" }
+      ];
+      const allRooms = [...customRooms, ...baseRooms];
+      if (roomMainTab === "mine" && roomSubTab === "recent" && customRooms.length === 0) {
+        box.innerHTML = `<div class="empty-rooms-box"><div class="empty-mascot">🚪</div><div>ادخل غرفتك كش ملك أو استعرض الغرف</div><button type="button" class="find-rooms-btn" onclick="openRoomModal({id:'kash-malak',title:'كش ملك'})">دخول كش ملك</button></div>`;
+        return;
+      }
+      box.innerHTML = allRooms.map(r => `
+        <div class="room-card" onclick='openRoomModal(${JSON.stringify({ id: r.id, title: r.title, sub: r.sub })})'>
+          <div><div style="font-weight:900;font-size:15px;">${r.flag || "🎙️"} ${escapeHtml(r.title)}</div><div style="font-size:12px;color:#6b7280;margin-top:4px;">${escapeHtml(r.sub || "غرفة صوتية")}</div></div>
+          <span style="font-size:11px;color:#22c5ee;font-weight:800;">دخول</span>
+        </div>
+      `).join("");
+    };
+
+    window.quickCreateRoom = function() {
+      const name = prompt("اسم الروم الجديدة:");
+      if (!name || !name.trim()) return;
+      const room = { id: "room-" + Date.now(), title: name.trim(), sub: "غرفة جديدة • 1 أونلاين", flag: "🔥", code: "NEW" };
+      customRooms.unshift(room);
+      localStorage.setItem("zeno_custom_rooms", JSON.stringify(customRooms.slice(0, 20)));
+      renderRoomsArea();
+      openRoomModal(room);
+    };
+
+    const GAME_PROMPTS = {
+      "تقليد الأصوات": ["قلّد صوت معلق رياضي في آخر ثانية", "قلّد صوت مذيع نشرة أخبار", "قلّد صوت شخصية كرتونية غاضبة"],
+      "ملك التخفي": ["اختر لوناً سرياً وغيّر مكانك بعد كل تصويت", "أقنع الروم أنك لست الملك خلال 15 ثانية"],
+      "تمويه الاختباء": ["اكتب تلميحاً مبهماً عن مكانك دون ذكر اسمه", "راقب أصوات الروم واكتشف المتخفي"]
+    };
+    const _origModalInfo = window.openModalInfo;
+    window.openModalInfo = function(title, body) {
+      const gameKeys = ["محاكي محطة الوقود","تقليد الأصوات","محاكي الطيران","محاكي المزرعة","ملك التخفي","محاكي التوصيل","القرد وحارس الأمن","تمويه الاختباء"];
+      if (gameKeys.includes(title)) {
+        activeGameName = title;
+        const score = Number(localStorage.getItem("zeno_score_" + title) || 0);
+        document.getElementById("gm-title").textContent = title;
+        document.getElementById("gm-desc").textContent = body;
+        document.getElementById("gm-state").textContent = `نقاطك: ${score} — اضغط ابدأ جولة`;
+        document.getElementById("gameModal").classList.add("open");
+        return;
+      }
+      if (typeof _origModalInfo === "function") _origModalInfo(title, body);
+    };
+    function closeGameModal() { document.getElementById("gameModal").classList.remove("open"); }
+    function runGameRound() {
+      if (!activeGameName) return;
+      const pool = GAME_PROMPTS[activeGameName] || ["جولة سريعة! اجمع +10 عملات داخل الروم", "تحدي الروم: أكمل المهمة قبل انتهاء الوقت"];
+      const task = pool[Math.floor(Math.random() * pool.length)];
+      const nextScore = Number(localStorage.getItem("zeno_score_" + activeGameName) || 0) + 10;
+      localStorage.setItem("zeno_score_" + activeGameName, String(nextScore));
+      addCoins(10);
+      document.getElementById("gm-state").textContent = `${task}  |  نقاطك: ${nextScore}`;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      restoreCoins();
+      const banner = document.querySelector(".my-room-banner");
+      if (banner) banner.setAttribute("onclick", "openRoomModal({id:'kash-malak',title:'كش ملك',sub:'الأصدقاء • 4 أونلاين'})");
+      const frName = document.querySelector(".fr-name");
+      if (frName) frName.setAttribute("onclick", "openRoomModal({id:'kash-malak',title:'كش ملك',sub:'الأصدقاء • 4 أونلاين'})");
+
+      if (sb) {
+        sb.auth.onAuthStateChange((_ev, session) => {
+          if (session?.user) afterAuthenticated(session.user);
+        });
+        sb.auth.getSession().then(({ data }) => {
+          if (data?.session?.user) {
+            afterAuthenticated(data.session.user);
+          } else if (localStorage.getItem("zenoplay_profile")) {
+            openTab("screen-games");
+          }
+        }).catch(() => {
+          if (localStorage.getItem("zenoplay_profile")) openTab("screen-games");
+        });
+      } else if (localStorage.getItem("zenoplay_profile")) {
+        openTab("screen-games");
+      }
+    });
+</script>
+
+  <div class="auth-modal" id="authModal" onclick="if(event.target===this)closeAuthModal()">
+    <div class="auth-box">
+      <h3 id="auth-title">تسجيل الدخول</h3>
+      <p id="auth-sub">أدخل بيانات حسابك ليتم حفظه تلقائياً وعدم سؤالك مرة أخرى.</p>
+      <input type="email" class="auth-inp" id="auth-email" placeholder="البريد الإلكتروني (مثال: name@gmail.com)" autocomplete="email" />
+      <input type="password" class="auth-inp" id="auth-pass" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password" />
+      <div class="auth-err" id="auth-err"></div>
+      <div class="auth-row-btns">
+        <button type="button" class="auth-go" id="auth-submit-btn" onclick="submitEmailAuth()">دخول</button>
+        <button type="button" class="auth-sec" id="auth-toggle-btn" onclick="toggleAuthMode()">حساب جديد</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="room-modal" id="roomModal" onclick="if(event.target===this)closeRoomModal()">
+    <div class="room-sheet">
+      <div class="rm-head">
+        <div>
+          <div class="rm-title" id="rm-title">كش ملك</div>
+          <div class="rm-sub" id="rm-sub">الصوت: مفصول • 0 متصل</div>
+        </div>
+        <button type="button" class="rm-close" onclick="closeRoomModal()">✕</button>
+      </div>
+      <div class="rm-voice-bar">
+        <button type="button" class="rm-btn go" id="rm-join-btn" onclick="joinRoomVoice()">دخول الصوت</button>
+        <button type="button" class="rm-btn mute" id="rm-mute-btn" onclick="toggleRoomMute()" disabled>كتم</button>
+        <button type="button" class="rm-btn leave" id="rm-leave-btn" onclick="leaveRoomVoice()" disabled>خروج</button>
+      </div>
+      <div class="rm-msgs" id="rm-msgs"></div>
+      <form class="rm-form" onsubmit="sendRoomMessage(event)">
+        <input type="text" class="rm-input" id="rm-input" placeholder="اكتب رسالة داخل الروم..." autocomplete="off" />
+        <button type="submit" class="rm-send">إرسال</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="game-modal" id="gameModal" onclick="if(event.target===this)closeGameModal()">
+    <div class="game-box">
+      <h3 id="gm-title">لعبة</h3>
+      <p id="gm-desc">وصف اللعبة</p>
+      <div class="game-stat" id="gm-state">جاهز للبدء</div>
+      <div class="game-actions">
+        <button type="button" class="game-btn" onclick="runGameRound()">ابدأ جولة</button>
+        <button type="button" class="game-btn-sec" onclick="closeGameModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
