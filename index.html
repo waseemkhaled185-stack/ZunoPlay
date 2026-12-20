@@ -492,6 +492,212 @@
   text-decoration: underline;
   color: #6b7280;
   }
+/* ===== شاشة الملف الشخصي الجديدة (ZunoPlay) ===== */
+.profile-page.zp-profile {
+  padding: 34px 22px 26px;
+  background: #ffffff;
+  justify-content: space-between;
+}
+.zp-prof-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+.zp-prof-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  color: #111827;
+}
+.zp-prof-header p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #8c93a0;
+  line-height: 1.6;
+}
+.zp-avatars-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 12px 6px 20px;
+  scrollbar-width: none;
+}
+.zp-avatars-row::-webkit-scrollbar { display: none; }
+.zp-av-item {
+  position: relative;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.zp-av-circle {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #f3f4f6;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  border: 2.5px solid transparent;
+  overflow: hidden;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+.zp-av-item.active .zp-av-circle {
+  width: 88px;
+  height: 88px;
+  font-size: 42px;
+  border-color: #22c5ee;
+  box-shadow: 0 8px 22px rgba(34,197,238,0.28);
+}
+.zp-av-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.zp-cam-badge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid #e5e7eb;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  cursor: pointer;
+}
+.zp-name-box {
+  position: relative;
+  height: 54px;
+  background: #f5f6f8;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  display: flex;
+  align-items: center;
+  padding: 0 46px 0 18px;
+  margin-top: 8px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.zp-name-box.error {
+  border-color: #ef4444;
+  background: #fef2f2;
+}
+.zp-name-box input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+  text-align: center;
+}
+.zp-clear-btn {
+  position: absolute;
+  left: 14px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 0;
+  background: #d1d5db;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.zp-gender-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+.zp-gender-row.error .zp-gender-btn {
+  border-color: #ef4444;
+}
+.zp-gender-btn {
+  height: 54px;
+  border-radius: 16px;
+  border: 1.5px solid #e5e7eb;
+  background: #f9fafb;
+  font-size: 15px;
+  font-weight: 800;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.zp-gender-btn.active {
+  border-color: #22c5ee;
+  background: #ecfeff;
+  color: #0e7490;
+}
+.zp-gender-btn:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+.zp-gender-note {
+  text-align: center;
+  font-size: 12px;
+  color: #9ca3af;
+  margin: 10px 0 20px;
+}
+.zp-country-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.zp-country-row.error .zp-country-btn {
+  border-color: #ef4444;
+  background: #fef2f2;
+}
+.zp-country-btn {
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1.5px solid #e5e7eb;
+  background: #f9fafb;
+  color: #111827;
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.zp-country-btn.picked {
+  border-color: #22c5ee;
+  background: #ecfeff;
+}
+.zp-prof-err {
+  min-height: 18px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #dc2626;
+  margin: 4px 0 10px;
+}
+.zp-save-btn {
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: 999px;
+  background: #22c5ee;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(34,197,238,0.35);
+  transition: transform 0.12s ease;
+}
+.zp-save-btn:active {
+  transform: scale(0.985);
+  }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.22.0.js"></script>
@@ -545,28 +751,41 @@
     <div><div class="note">لن يتم نشر تاريخ ميلادك</div><button class="confirm-btn" onclick="saveDob()">تأكيد</button></div>
   </section>
 
-  <!-- 3) إعداد الملف الشخصي الإلزامي -->
-  <section id="screen-profile" class="screen profile-page">
+  <!-- 3) إعداد الملف الشخصي الإلزامي (ZunoPlay) -->
+  <section id="screen-profile" class="screen profile-page zp-profile">
     <div>
-      <div class="wp-header"><h1>مرحباً بك في ZenoPlay~</h1><p>تحسين ملفك الشخصي والتعرف على المزيد من الأصدقاء</p></div>
-      <div class="wp-avatar-strip" id="avatar-strip"></div>
+      <div class="zp-prof-header">
+        <h1>مرحباً بك في ZunoPlay~</h1>
+        <p>حسّن ملفك الشخصي وتعرف على المزيد من الأصدقاء</p>
+      </div>
+
+      <div class="zp-avatars-row" id="avatar-strip"></div>
       <input type="file" id="avatar-file" accept="image/*" hidden onchange="onAvatarUpload(event)" />
-      <div class="wp-name-box" id="card-name">
+
+      <div class="zp-name-box" id="card-name">
         <input id="profile-name" type="text" placeholder="أدخل اسمك" maxlength="24" oninput="clearError()" />
-        <button type="button" class="wp-clear-btn" onclick="clearName()">✕</button>
+        <button type="button" class="zp-clear-btn" onclick="clearName()">✕</button>
       </div>
-      <div class="wp-gender-grid" id="card-gender">
-        <button type="button" class="wp-gender-btn" id="g-male" onclick="pickGender('male')"><span>♂</span> ذكر</button>
-        <button type="button" class="wp-gender-btn" id="g-female" onclick="pickGender('female')"><span>♀</span> أنثى</button>
+
+      <div class="zp-gender-row" id="card-gender">
+        <button type="button" class="zp-gender-btn" id="g-male" onclick="pickGender('male')"><span>♂</span> ذكر</button>
+        <button type="button" class="zp-gender-btn" id="g-female" onclick="pickGender('female')"><span>♀</span> أنثى</button>
       </div>
-      <div class="wp-gender-note">لا يمكن تغيير الجنس بعد تقديمه</div>
-      <div class="wp-country-wrap" id="card-country">
-        <button type="button" class="wp-country-btn" id="country-picker-btn" onclick="openCountrySheet(true)">
-          <span id="selected-flag">🌐</span><span id="selected-country-name">اختر الدولة</span><span>▾</span>
+      <div class="zp-gender-note">لا يمكن تغيير الجنس بعد تقديمه</div>
+
+      <div class="zp-country-row" id="card-country">
+        <button type="button" class="zp-country-btn" id="country-picker-btn" onclick="openCountrySheet(true)">
+          <span id="selected-flag">🌐</span>
+          <span id="selected-country-name">اختر الدولة</span>
+          <span>▾</span>
         </button>
       </div>
     </div>
-    <div><div class="error-msg" id="error-msg"></div><button type="button" class="wp-save-btn" onclick="saveProfile()">حفظ</button></div>
+
+    <div>
+      <div class="zp-prof-err" id="error-msg"></div>
+      <button type="button" class="zp-save-btn" onclick="saveProfile()">حفظ</button>
+    </div>
   </section>
 
   <!-- 4.1) ZenoPlay - الألعاب الترفيهية -->
