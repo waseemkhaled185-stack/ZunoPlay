@@ -772,11 +772,65 @@ html, body, button, input, select, textarea {
   width: 9px; height: 9px; background: #ef4444; border-radius: 50%;
   border: 1.5px solid #fff;
 }
+  .zp-gc-gold { background: linear-gradient(135deg, #d97706, #fbbf24); }
+.zp-game-card .zp-game-ico svg,
+.zp-game-wide .zp-game-ico svg { width: 100%; height: 100%; }
+.zp-mini-ico svg { width: 20px; height: 20px; }
+.zp-sc-circle svg { width: 28px; height: 28px; }
+.zp-coin-pill svg { width: 18px; height: 18px; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.22.0.js"></script>
 </head>
-<body>
+<script>
+(function () {
+  async function loadFriends() {
+    const box = document.getElementById('zp-friends-list');
+    if (!box || !window.sb) return;
+    const myName = (typeof getCurrentUserName === 'function') ? getCurrentUserName() : null;
+    if (!myName) {
+      box.innerHTML = `<div class="zp-empty-friends">سجّل دخولك لعرض أصدقائك</div>`;
+      return;
+    }
+    try {
+      const { data, error } = await sb
+        .from('friendships')
+        .select('user_a, user_b')
+        .or(`user_a.eq.${myName},user_b.eq.${myName}`)
+        .eq('status', 'accepted');
+      if (error || !data || data.length === 0) {
+        box.innerHTML = `<div class="zp-empty-friends">لا يوجد أصدقاء بعد — أضف أصدقاءك من قسم الرسائل</div>`;
+        return;
+      }
+      const friendNames = data.map(r => r.user_a === myName ? r.user_b : r.user_a);
+      box.innerHTML = friendNames.map(name => `
+        <div class="zp-friend-row">
+          <div class="zp-friend-left">
+            <div class="zp-friend-av">👤</div>
+            <div>
+              <div class="zp-friend-name">${name}</div>
+              <div class="zp-friend-bio">صديق</div>
+            </div>
+          </div>
+          <span class="zp-friend-status">متصل</span>
+        </div>
+      `).join('');
+    } catch (e) {
+      box.innerHTML = `<div class="zp-empty-friends">تعذر تحميل الأصدقاء</div>`;
+    }
+  }
+
+  const origOpenTab = window.openTab;
+  if (typeof origOpenTab === 'function') {
+    window.openTab = function (id) {
+      origOpenTab(id);
+      if (id === 'screen-games') setTimeout(loadFriends, 200);
+    };
+  }
+  window.addEventListener('load', () => setTimeout(loadFriends, 800));
+})();
+</script>
+  <body>
 
   <!-- 1) شاشة تسجيل الدخول (ZunoPlay) -->
   <section id="screen-login" class="screen login-page zp-login active">
@@ -862,53 +916,123 @@ html, body, button, input, select, textarea {
     </div>
   </section>
 
-  <!-- 4.1) ZenoPlay - الألعاب الترفيهية -->
-  <section id="screen-games" class="screen main-shell">
-    <div class="zp-top-banner">
-      <div class="zp-top-left">
-        <div class="zp-top-avatar" id="zp-top-av" onclick="openTab('screen-me')">🧑🏽</div>
-        <div class="zp-coin-pill">🪙 <span id="zp-coins">93</span> +</div>
+    <!-- 4.1) ZunoPlay - الألعاب الترفيهية -->
+  <section id="screen-games" class="screen main-shell zp-home">
+    <div class="zp-home-header">
+      <div class="zp-home-left">
+        <div class="zp-home-avatar" id="zp-top-av" onclick="openTab('screen-me')">🧑🏽</div>
+        <div class="zp-coin-pill">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#f5b942"/><circle cx="12" cy="12" r="7.5" fill="#ffe08a"/><path d="M12 8v8M9.5 10h5M9.5 14h5" stroke="#b8860b" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span id="zp-coins">93</span> <span class="plus">+</span>
+        </div>
       </div>
-      <div class="zp-top-right">
-        <div class="zp-mini-badge"><span class="zp-mini-ico">🛡️</span><span>الأساطير</span></div>
-        <div class="zp-mini-badge"><span class="zp-mini-ico">⭐</span><span>الأنشطة</span></div>
+      <div class="zp-home-right">
+        <div class="zp-mini-btn" onclick="openModalInfo('الأساطير','قريباً')">
+          <span class="zp-mini-ico">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z" fill="#22c5ee" stroke="#0e7490" stroke-width="1.5"/><path d="M9 12l2 2 4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>الأساطير</span>
+        </div>
+        <div class="zp-mini-btn" onclick="openModalInfo('الأنشطة','قريباً')">
+          <span class="zp-mini-ico">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l2.9 6.2 6.8.7-5.1 4.6 1.5 6.7L12 16.9 5.9 20.2l1.5-6.7L2.3 8.9l6.8-.7L12 2z" fill="#f5b942" stroke="#b8860b" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          </span>
+          <span>الأنشطة</span>
+        </div>
       </div>
     </div>
 
     <div class="zp-shortcuts">
-      <div class="zp-sc" onclick="openModalInfo('المرتبة','قائمة المتصدرين لهذا الأسبوع')"><div class="zp-sc-circle">👑</div><span>المرتبة</span></div>
-      <div class="zp-sc" onclick="openModalInfo('بطاقة المرح','مكافآت يومية حصرية')"><div class="zp-sc-circle">🎟️<span class="red-dot"></span></div><span>بطاقة المرح</span></div>
-      <div class="zp-sc" onclick="openModalInfo('المهمات','أكمل المهام واجمع العملات')"><div class="zp-sc-circle">📋<span class="red-dot"></span></div><span>المهمات</span></div>
-      <div class="zp-sc" onclick="openModalInfo('يلعب الأصدقاء','شاهد أصدقاءك المتصلين الآن')"><div class="zp-sc-circle">🎮</div><span>يلعب الأصدقاء</span></div>
+      <div class="zp-sc" onclick="openModalInfo('المرتبة','قائمة المتصدرين')">
+        <div class="zp-sc-circle">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 8l4.5 3L12 5l4.5 6L21 8l-1.5 10h-15L3 8z" fill="#f5b942" stroke="#b8860b" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="13" r="1.6" fill="#fff"/></svg>
+        </div><span>المرتبة</span>
+      </div>
+      <div class="zp-sc" onclick="openModalInfo('بطاقة المرح','مكافآت يومية')">
+        <div class="zp-sc-circle">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="20" height="12" rx="3" fill="#ef4444"/><path d="M2 12h20" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 2"/><circle cx="8" cy="15.5" r="1.2" fill="#fff"/></svg>
+          <span class="red-dot"></span>
+        </div><span>بطاقة المرح</span>
+      </div>
+      <div class="zp-sc" onclick="openModalInfo('المهمات','أكمل المهام واجمع العملات')">
+        <div class="zp-sc-circle">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="17" rx="2" fill="#22c5ee"/><rect x="9" y="2.5" width="6" height="3.5" rx="1.5" fill="#0e7490"/><path d="M8.5 10.5h7M8.5 14h7M8.5 17.5h4.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span class="red-dot"></span>
+        </div><span>المهمات</span>
+      </div>
+      <div class="zp-sc" onclick="openModalInfo('يلعب الأصدقاء','شاهد أصدقاءك المتصلين')">
+        <div class="zp-sc-circle">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7 8h10a5 5 0 015 5v1a5 5 0 01-5 5H7a5 5 0 01-5-5v-1a5 5 0 015-5z" fill="#6366f1"/><circle cx="8" cy="13.5" r="1.4" fill="#fff"/><circle cx="16" cy="13.5" r="1.4" fill="#fff"/><path d="M10 17h4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div><span>يلعب الأصدقاء</span>
+      </div>
     </div>
 
-    <div class="zp-sec-head">
-      <h2>العاب ترفيهية</h2>
-      <button type="button" class="zp-room-chip" onclick="openTab('screen-rooms')">غرف الألعاب</button>
+    <div class="zp-section-head">
+      <h2>ألعاب ترفيهية</h2>
+      <button type="button" class="zp-chip-btn" onclick="openTab('screen-rooms')">غرف الألعاب</button>
     </div>
 
-    <div class="zp-recent">
+    <div class="zp-recent-row">
       <span class="zp-recent-lbl">لعبت مؤخراً:</span>
-      <span class="zp-rec-item" onclick="openModalInfo('محاكي الطيران','جاري التحميل...')">محاكي الطيران</span>
-      <span class="zp-rec-item" onclick="openModalInfo('كيرم','جاري التحميل...')">كيرم</span>
-      <span class="zp-rec-item" onclick="openModalInfo('Bingo','جاري التحميل...')">Bingo</span>
-      <span class="zp-rec-item" onclick="openModalInfo('تقليد الأصوات','جاري التحميل...')">تقليد الأصوات</span>
+      <span class="zp-recent-item" onclick="openModalInfo('محاكي الطيران','قريباً')">محاكي الطيران</span>
+      <span class="zp-recent-item" onclick="openModalInfo('كيرم','قريباً')">كيرم</span>
+      <span class="zp-recent-item" onclick="openModalInfo('Bingo','قريباً')">Bingo</span>
+      <span class="zp-recent-item" onclick="openModalInfo('تقليد الأصوات','قريباً')">تقليد الأصوات</span>
     </div>
 
-    <div class="games-list">
-      <div class="game-wide gw-orange" onclick="openModalInfo('محاكي محطة الوقود','ابدأ التحدي الآن')">
-        <span>محاكي محطة الوقود</span><span class="game-ico">⛽</span>
+    <div class="zp-games-wrap">
+      <div class="zp-game-wide zp-gw-orange" onclick="openModalInfo('محاكي محطة الوقود','ابدأ التحدي')">
+        <span>محاكي محطة الوقود</span>
+        <span class="zp-game-ico">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="12" height="17" rx="2" fill="#fff" opacity="0.95"/><rect x="5" y="6.5" width="8" height="4" rx="1" fill="#f59e0b"/><path d="M15 9l4 1v8a2 2 0 01-2 2h-1" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
       </div>
-      <div class="game-wide gw-red" onclick="openModalInfo('تقليد الأصوات','تحدي الصوت المباشر')">
-        <span class="game-tag">جديد</span><span>تقليد الأصوات</span><span class="game-ico">🎤</span>
+      <div class="zp-game-wide zp-gw-red" onclick="openModalInfo('تقليد الأصوات','تحدي الصوت المباشر')">
+        <span class="zp-game-tag">جديد</span>
+        <span>تقليد الأصوات</span>
+        <span class="zp-game-ico">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0012 0M12 17v4M8.5 21h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
       </div>
-      <div class="game-grid-2">
-        <div class="game-card gc-blue" onclick="openModalInfo('محاكي الطيران','جاهز للإقلاع')"><span>محاكي الطيران</span><span class="game-ico">✈️</span></div>
-        <div class="game-card gc-green" onclick="openModalInfo('محاكي المزرعة','اعتنِ بمزرعتك')"><span>محاكي المزرعة</span><span class="game-ico">🐄</span></div>
-        <div class="game-card gc-gold" onclick="openModalInfo('ملك التخفي','هل تستطيع الهرب؟')"><span>ملك التخفي</span><span class="game-ico">🎭</span></div>
-        <div class="game-card gc-indigo" onclick="openModalInfo('محاكي التوصيل','أسرع وطوّر')"><span class="game-tag">أسرع وطوّر</span><span>محاكي التوصيل</span><span class="game-ico">🛵</span></div>
-        <div class="game-card gc-olive" onclick="openModalInfo('القرد وحارس الأمن','سباق الهروب')"><span>القرد وحارس الأمن</span><span class="game-ico">🐒</span></div>
-        <div class="game-card gc-purple" onclick="openModalInfo('تمويه الاختباء','اختبئ بذكاء')"><span>تمويه الاختباء</span><span class="game-ico">🕵️</span></div>
+      <div class="zp-game-grid">
+        <div class="zp-game-card zp-gc-blue" onclick="openModalInfo('محاكي الطيران','جاهز للإقلاع')">
+          <span>محاكي الطيران</span>
+          <span class="zp-game-ico">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M2 13l20-7-4 14-6-5-4 4v-4l-6-2z" fill="#fff"/></svg>
+          </span>
+        </div>
+        <div class="zp-game-card zp-gc-green" onclick="openModalInfo('محاكي المزرعة','اعتنِ بمزرعتك')">
+          <span>محاكي المزرعة</span>
+          <span class="zp-game-ico">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3c3 4 6 6 6 10a6 6 0 11-12 0c0-4 3-6 6-10z" fill="#fff"/></svg>
+          </span>
+        </div>
+        <div class="zp-game-card zp-gc-purple" onclick="openModalInfo('ملك التخفي','هل تستطيع الهرب؟')">
+          <span>ملك التخفي</span>
+          <span class="zp-game-ico">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 10a8 8 0 0116 0v3a2 2 0 01-2 2h-1l-1 4h-8l-1-4H6a2 2 0 01-2-2v-3z" fill="#fff"/><circle cx="9" cy="11" r="1.4" fill="#7e22ce"/><circle cx="15" cy="11" r="1.4" fill="#7e22ce"/></svg>
+          </span>
+        </div>
+        <div class="zp-game-card zp-gc-gold" onclick="openModalInfo('محاكي التوصيل','أسرع وطوّر')">
+          <span class="zp-game-tag">أسرع وطوّر</span>
+          <span>محاكي التوصيل</span>
+          <span class="zp-game-ico">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="6" cy="17" r="3" fill="#fff"/><circle cx="18" cy="17" r="3" fill="#fff"/><path d="M6 17l4-7h5l3 7M10 10l-1-3H6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="zp-friends-section">
+      <div class="zp-friends-head">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" width="22" height="22"><circle cx="9" cy="8" r="3.5" fill="#22c5ee"/><circle cx="17" cy="9" r="2.8" fill="#0e7490"/><path d="M2.5 19c0-3 3-5 6.5-5s6.5 2 6.5 5" fill="#22c5ee"/><path d="M14 14.5c2.8 0 5.5 1.8 5.5 4.5" fill="#0e7490"/></svg>
+          الأصدقاء
+        </h2>
+        <button type="button" class="gps" onclick="openModalInfo('GPS','قريباً')">تشغيل GPS ›</button>
+      </div>
+      <div id="zp-friends-list">
+        <div class="zp-empty-friends">جاري تحميل الأصدقاء...</div>
       </div>
     </div>
   </section>
