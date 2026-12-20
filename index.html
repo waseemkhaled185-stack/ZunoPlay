@@ -1843,17 +1843,19 @@ async function joinRoomVoice() {
   };
 })();
   </script>
-<script>
+  <script>
 (function () {
   const PRESET_AVATARS = [
-    { img: 'av1.png' },
+    // { img: 'av1.png' },  // ← الصورة القديمة معطلة
     { seed: 'Aneka', bg: 'b6e3f4' },
     { seed: 'Liam',  bg: 'ffd5dc' },
     { seed: 'Sara',  bg: 'c0aede' },
     { seed: 'Noah',  bg: 'd1f4d9' },
     { seed: 'Lola',  bg: 'ffdfbf' },
     { seed: 'Omar',  bg: 'b9fbc0' },
-    { seed: 'Maya',  bg: 'ffc8dd' }
+    { seed: 'Maya',  bg: 'ffc8dd' },
+    { seed: 'Yousef', bg: 'c8b6ff' },
+    { seed: 'Lina',  bg: 'ffd6a5' }
   ];
 
   function avUrl(a) {
@@ -1866,21 +1868,29 @@ async function joinRoomVoice() {
     if (!strip) return;
     const uploaded = (typeof uploadedAvatarData !== 'undefined') ? uploadedAvatarData : null;
     const selected = (typeof selectedAvatar !== 'undefined') ? selectedAvatar : '';
-    strip.innerHTML = PRESET_AVATARS.map(a => {
+
+    let html = PRESET_AVATARS.map(a => {
       const url = avUrl(a);
       const active = !uploaded && selected === url;
-      const cam = active ? `<span class="zp-cam-badge" onclick="event.stopPropagation();document.getElementById('avatar-file').click()">📷</span>` : '';
       return `<div class="zp-av-item ${active ? 'active' : ''}" onclick="pickPreset('${url}')">
                 <div class="zp-av-circle"><img src="${url}" alt="avatar" /></div>
-                ${cam}
               </div>`;
     }).join('');
+
+    // زر اختيار صورة من الجهاز (دائماً ظاهر)
+    html += `<div class="zp-av-item" onclick="document.getElementById('avatar-file').click()">
+               <div class="zp-av-circle" style="background:#e0f7ff;border:2px dashed #22c5ee;">
+                 <span style="font-size:28px;">📷</span>
+               </div>
+               <div style="font-size:11px;color:#22c5ee;text-align:center;margin-top:4px;font-weight:800;">صورتك</div>
+             </div>`;
+
+    strip.innerHTML = html;
 
     if (uploaded) {
       const n = document.createElement('div');
       n.className = 'zp-av-item active';
-      n.innerHTML = `<div class="zp-av-circle"><img src="${uploaded}" alt="avatar" /></div>
-                     <span class="zp-cam-badge" onclick="event.stopPropagation();document.getElementById('avatar-file').click()">📷</span>`;
+      n.innerHTML = `<div class="zp-av-circle"><img src="${uploaded}" alt="avatar" /></div>`;
       strip.prepend(n);
     }
   };
@@ -1890,7 +1900,18 @@ async function joinRoomVoice() {
     window.renderAvatars();
   };
 
-  // شغل التحديث بعد ما يفتح البروفايل
+  window.onAvatarUpload = function (e) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      uploadedAvatarData = r.result;
+      selectedAvatar = r.result;
+      window.renderAvatars();
+    };
+    r.readAsDataURL(f);
+  };
+
   const origShowScreen = window.showScreen;
   if (typeof origShowScreen === 'function') {
     window.showScreen = function (id) {
