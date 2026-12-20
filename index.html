@@ -2413,5 +2413,111 @@ async function joinRoomVoice() {
   }
 })();
 </script>
+<script>
+(function () {
+  // ضبط مستوى المستخدم: الافتراضي Lv.1 / 0 XP
+  function applyDefaultLevel() {
+    const p = JSON.parse(localStorage.getItem('zenoplay_profile') || 'null');
+    if (!p) return;
+
+    // إذا ما في مستوى محفوظ، حطه Lv.1 / 0
+    let lv = Number(localStorage.getItem('zeno_level') || 0);
+    let xp = Number(localStorage.getItem('zeno_xp') || 0);
+    if (!lv || lv < 1) { lv = 1; xp = 0; localStorage.setItem('zeno_level', '1'); localStorage.setItem('zeno_xp', '0'); }
+
+    const xpNeeded = 100;
+    const nameEl = document.getElementById('me-name');
+    if (nameEl) nameEl.textContent = `${p.name} ${p.flag || ''}`;
+
+    const lvSpan = document.querySelector('.zp-me-lv-row span:first-child');
+    const barFill = document.querySelector('.zp-me-bar-fill');
+    const xpSpan = document.querySelector('.zp-me-lv-row span:last-child');
+    if (lvSpan) lvSpan.textContent = `Lv.${lv}`;
+    if (barFill) barFill.style.width = `${Math.min(100, (xp / xpNeeded) * 100)}%`;
+    if (xpSpan) xpSpan.textContent = `${xp}/${xpNeeded}`;
+  }
+
+  // تشغيل عند فتح تبويب "أنا" أو عند تحميل الصفحة
+  const origOpenTab = window.openTab;
+  if (typeof origOpenTab === 'function') {
+    window.openTab = function (id) {
+      origOpenTab(id);
+      if (id === 'screen-me') setTimeout(applyDefaultLevel, 100);
+    };
+  }
+  window.addEventListener('load', () => setTimeout(applyDefaultLevel, 300));
+})();
+</script>
+<script>
+(function () {
+  // 1) تعديل العملات الافتراضية لـ 50
+  const _lsGet = Storage.prototype.getItem;
+  Storage.prototype.getItem = function (key) {
+    const val = _lsGet.call(this, key);
+    if (key === 'zeno_coins' && !val) return '50';
+    return val;
+  };
+
+  // 2) تصفير المستوى لأي حساب جديد
+  function resetLevelIfNew() {
+    const p = JSON.parse(localStorage.getItem('zenoplay_profile') || 'null');
+    if (!p) return;
+    const seen = localStorage.getItem('zeno_level_init');
+    if (!seen) {
+      localStorage.setItem('zeno_level', '1');
+      localStorage.setItem('zeno_xp', '0');
+      localStorage.setItem('zeno_level_init', '1');
+    }
+  }
+
+  // 3) عند فتح "أنا" نحدّث المستوى
+  function fixMeUI() {
+    resetLevelIfNew();
+    const p = JSON.parse(localStorage.getItem('zenoplay_profile') || 'null');
+    if (!p) return;
+    const lv = Number(localStorage.getItem('zeno_level') || 1);
+    const xp = Number(localStorage.getItem('zeno_xp') || 0);
+    const need = 100;
+
+    const nameEl = document.getElementById('me-name');
+    if (nameEl) nameEl.textContent = `${p.name} ${p.flag || ''}`;
+    const lvSpan = document.querySelector('.zp-me-lv-row span:first-child');
+    const barFill = document.querySelector('.zp-me-bar-fill');
+    const xpSpan = document.querySelector('.zp-me-lv-row span:last-child');
+    if (lvSpan) lvSpan.textContent = `Lv.${lv}`;
+    if (barFill) barFill.style.width = `${Math.min(100, (xp / need) * 100)}%`;
+    if (xpSpan) xpSpan.textContent = `${xp}/${need}`;
+  }
+
+  // 4) عند عرض "غرفتي"، نشيل غرفة "كش ملك" الثابتة
+  function cleanMyRooms() {
+    if (typeof roomMainTab === 'undefined' || roomMainTab !== 'mine') return;
+    const box = document.getElementById('rooms-body');
+    if (!box) return;
+    box.querySelectorAll('.room-card').forEach(c => {
+      if (c.textContent.includes('كش ملك')) c.remove();
+    });
+    if (!box.querySelector('.room-card') && !box.querySelector('.empty-rooms-box')) {
+      box.innerHTML = `<div class="empty-rooms-box"><div class="empty-mascot">🚪</div><div>لم تنضم لأي غرفة بعد</div><button type="button" class="find-rooms-btn" onclick="setRoomMainTab('all')">استعرض الغرف</button></div>`;
+    }
+  }
+
+  // تشغيل عند فتح أي تبويب
+  const origOpenTab = window.openTab;
+  if (typeof origOpenTab === 'function') {
+    window.openTab = function (id) {
+      origOpenTab(id);
+      if (id === 'screen-me') setTimeout(fixMeUI, 100);
+      if (id === 'screen-rooms') setTimeout(cleanMyRooms, 200);
+    };
+  }
+
+  // تشغيل أولي
+  window.addEventListener('load', () => {
+    resetLevelIfNew();
+    setTimeout(fixMeUI, 300);
+  });
+})();
+    </script>
   </body>
 </html>
