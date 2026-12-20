@@ -1843,5 +1843,62 @@ async function joinRoomVoice() {
   };
 })();
   </script>
+<script>
+(function () {
+  const PRESET_AVATARS = [
+    { img: 'av1.png' },
+    { seed: 'Aneka', bg: 'b6e3f4' },
+    { seed: 'Liam',  bg: 'ffd5dc' },
+    { seed: 'Sara',  bg: 'c0aede' },
+    { seed: 'Noah',  bg: 'd1f4d9' },
+    { seed: 'Lola',  bg: 'ffdfbf' },
+    { seed: 'Omar',  bg: 'b9fbc0' },
+    { seed: 'Maya',  bg: 'ffc8dd' }
+  ];
+
+  function avUrl(a) {
+    if (a.img) return a.img;
+    return `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(a.seed)}&backgroundColor=${a.bg}&radius=50`;
+  }
+
+  window.renderAvatars = function () {
+    const strip = document.getElementById('avatar-strip');
+    if (!strip) return;
+    const uploaded = (typeof uploadedAvatarData !== 'undefined') ? uploadedAvatarData : null;
+    const selected = (typeof selectedAvatar !== 'undefined') ? selectedAvatar : '';
+    strip.innerHTML = PRESET_AVATARS.map(a => {
+      const url = avUrl(a);
+      const active = !uploaded && selected === url;
+      const cam = active ? `<span class="zp-cam-badge" onclick="event.stopPropagation();document.getElementById('avatar-file').click()">📷</span>` : '';
+      return `<div class="zp-av-item ${active ? 'active' : ''}" onclick="pickPreset('${url}')">
+                <div class="zp-av-circle"><img src="${url}" alt="avatar" /></div>
+                ${cam}
+              </div>`;
+    }).join('');
+
+    if (uploaded) {
+      const n = document.createElement('div');
+      n.className = 'zp-av-item active';
+      n.innerHTML = `<div class="zp-av-circle"><img src="${uploaded}" alt="avatar" /></div>
+                     <span class="zp-cam-badge" onclick="event.stopPropagation();document.getElementById('avatar-file').click()">📷</span>`;
+      strip.prepend(n);
+    }
+  };
+
+  window.pickPreset = function (url) {
+    try { uploadedAvatarData = null; selectedAvatar = url; } catch (_) {}
+    window.renderAvatars();
+  };
+
+  // شغل التحديث بعد ما يفتح البروفايل
+  const origShowScreen = window.showScreen;
+  if (typeof origShowScreen === 'function') {
+    window.showScreen = function (id) {
+      origShowScreen(id);
+      if (id === 'screen-profile') setTimeout(window.renderAvatars, 50);
+    };
+  }
+})();
+</script>
 </body>
 </html>
