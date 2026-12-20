@@ -900,6 +900,41 @@
   font-size: 13px; background: #fff; border-radius: 16px;
   border: 1px dashed #e5e7eb;
     }  
+/* ===== أيقونات الصور (الشريط السفلي + الاختصارات) ===== */
+.nav-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 2px;
+  pointer-events: none;
+}
+.nav-btn {
+  padding-top: 4px;
+}
+.nav-btn.active .nav-img {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 6px rgba(34,197,238,0.55));
+}
+.nav-btn span:not(.nav-badge) {
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.zp-sc-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+  display: block;
+}
+.zp-sc-circle {
+  padding: 6px;
+  overflow: hidden;
+  background: #fff;
+}
+.zp-sc-circle .red-dot { z-index: 3; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.22.0.js"></script>
@@ -1017,26 +1052,27 @@
     </div>
 
     <div class="zp-shortcuts">
+    <div class="zp-shortcuts">
       <div class="zp-sc" onclick="openModalInfo('المرتبة','قائمة المتصدرين')">
         <div class="zp-sc-circle">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M3 8l4.5 3L12 5l4.5 6L21 8l-1.5 10h-15L3 8z" fill="#f5b942" stroke="#b8860b" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="13" r="1.6" fill="#fff"/></svg>
+          <img src="sc_rank.png" alt="المرتبة" />
         </div><span>المرتبة</span>
       </div>
       <div class="zp-sc" onclick="openModalInfo('بطاقة المرح','مكافآت يومية')">
         <div class="zp-sc-circle">
-          <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="20" height="12" rx="3" fill="#ef4444"/><path d="M2 12h20" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 2"/><circle cx="8" cy="15.5" r="1.2" fill="#fff"/></svg>
+          <img src="sc_pass.png" alt="بطاقة المرح" />
           <span class="red-dot"></span>
         </div><span>بطاقة المرح</span>
       </div>
       <div class="zp-sc" onclick="openModalInfo('المهمات','أكمل المهام واجمع العملات')">
         <div class="zp-sc-circle">
-          <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="17" rx="2" fill="#22c5ee"/><rect x="9" y="2.5" width="6" height="3.5" rx="1.5" fill="#0e7490"/><path d="M8.5 10.5h7M8.5 14h7M8.5 17.5h4.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <img src="sc_tasks.png" alt="المهمات" />
           <span class="red-dot"></span>
         </div><span>المهمات</span>
       </div>
       <div class="zp-sc" onclick="openModalInfo('يلعب الأصدقاء','شاهد أصدقاءك المتصلين')">
         <div class="zp-sc-circle">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M7 8h10a5 5 0 015 5v1a5 5 0 01-5 5H7a5 5 0 01-5-5v-1a5 5 0 015-5z" fill="#6366f1"/><circle cx="8" cy="13.5" r="1.4" fill="#fff"/><circle cx="16" cy="13.5" r="1.4" fill="#fff"/><path d="M10 17h4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <img src="sc_friends.png" alt="يلعب الأصدقاء" />
         </div><span>يلعب الأصدقاء</span>
       </div>
     </div>
@@ -1227,13 +1263,29 @@
     <span class="fr-logo">كش<br>ملك</span>
   </div>
 
-  <!-- الشريط السفلي الثابت (5 تبويبات) -->
+    <!-- الشريط السفلي الثابت (5 تبويبات) -->
   <nav class="bottom-nav" id="bottom-nav">
-    <button type="button" class="nav-btn" id="nav-me" onclick="openTab('screen-me')"><span class="nav-ico">😊</span><span>أنا</span></button>
-    <button type="button" class="nav-btn" id="nav-discover" onclick="openTab('screen-discover')"><span class="nav-ico">🎁</span><span>الاكتشاف</span></button>
-    <button type="button" class="nav-btn" id="nav-messages" onclick="openTab('screen-messages')"><span class="nav-ico">🔔</span><span class="nav-badge">14</span><span>الرسائل</span></button>
-    <button type="button" class="nav-btn" id="nav-rooms" onclick="openTab('screen-rooms')"><span class="nav-ico">🏛️</span><span>الغرف الصوتية</span></button>
-    <button type="button" class="nav-btn active" id="nav-games" onclick="openTab('screen-games')"><span class="nav-ico">👑</span><span>ZenoPlay</span></button>
+    <button type="button" class="nav-btn" id="nav-me" onclick="openTab('screen-me')">
+      <img class="nav-img" src="nav_me.png" alt="أنا" />
+      <span>أنا</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-discover" onclick="openTab('screen-discover')">
+      <img class="nav-img" src="nav_disc.png" alt="الاكتشاف" />
+      <span>الاكتشاف</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-messages" onclick="openTab('screen-messages')">
+      <img class="nav-img" src="nav_msg.png" alt="الرسائل" />
+      <span class="nav-badge">14</span>
+      <span>الرسائل</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-rooms" onclick="openTab('screen-rooms')">
+      <img class="nav-img" src="nav_rooms.png" alt="الغرف الصوتية" />
+      <span>الغرف الصوتية</span>
+    </button>
+    <button type="button" class="nav-btn active" id="nav-games" onclick="openTab('screen-games')">
+      <img class="nav-img" src="nav_home.png" alt="ZunoPlay" />
+      <span>ZunoPlay</span>
+    </button>
   </nav>
 
   <!-- قائمة اختيار العلم -->
