@@ -2483,6 +2483,17 @@ async function joinRoomVoice() {
     setTimeout(fixMeUI, 300);
   });
 })();
-    </script>
+  
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // ننشئ الكبسولة المخفية عشان الكود ما يطيح
+  if (!document.getElementById('floating-room')) {
+    const hidden = document.createElement('div');
+    hidden.id = 'floating-room';
+    hidden.style.display = 'none';
+    document.body.appendChild(hidden);
+  }
+});
+</script>
   </body>
 </html>
