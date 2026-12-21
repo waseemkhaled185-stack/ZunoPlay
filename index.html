@@ -2009,6 +2009,26 @@ async function joinRoomVoice() {
         <button type="button" class="rm-btn leave" id="rm-leave-btn" onclick="leaveRoomVoice()" disabled>خروج</button>
       </div>
       <div class="rm-msgs" id="rm-msgs"></div>
+            <form class="rm-form" onsubmit="sendRoomMessage(event)">
+        <input type="text" class="rm-input" id="rm-input" placeholder="اكتب رسالة داخل الروم..." autocomplete="off" />
+        <button type="submit" class="rm-send">إرسال</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="game-modal" id="gameModal" onclick="if(event.target===this)closeGameModal()">
+    <div class="game-box">
+      <h3 id="gm-title">لعبة</h3>
+      <p id="gm-desc">وصف اللعبة</p>
+      <div class="game-stat" id="gm-state">جاهز للبدء</div>
+      <div class="game-actions">
+        <button type="button" class="game-btn" onclick="runGameRound()">ابدأ جولة</button>
+        <button type="button" class="game-btn-sec" onclick="closeGameModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
       <form class="rm-form" onsubmit="sendRoomMessage(event)">
         <input type="text" class="rm-input" id="rm-input" placeholder="اكتب رسالة داخل الروم..." autocomplete="off" />
         <button type="submit" class="rm-send">إرسال</button>
