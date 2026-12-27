@@ -1750,5 +1750,317 @@ async function boot() {
 }
 boot();
 </script>
+<!-- ═══════════ لوحة الأدمن (مستقلة) ═══════════ -->
+<style>
+#admin-fab {
+  position: fixed; bottom: 90px; left: 14px;
+  width: 54px; height: 54px; border-radius: 50%;
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  color: #fff; font-size: 22px; font-weight: 900;
+  display: none; align-items: center; justify-content: center;
+  box-shadow: 0 8px 22px rgba(239,68,68,0.6);
+  cursor: pointer; z-index: 9998;
+  border: 2px solid #fff;
+}
+#admin-fab.show { display: flex; }
+#admin-modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+  display: none; align-items: center; justify-content: center;
+  z-index: 9999; padding: 14px; direction: rtl;
+  font-family: 'Cairo', system-ui, sans-serif;
+}
+#admin-modal.open { display: flex; }
+#admin-box {
+  background: #101117; color: #f8fafc; width: 100%; max-width: 440px;
+  max-height: 92dvh; border-radius: 22px; padding: 16px;
+  border: 1px solid rgba(239,68,68,0.4);
+  display: flex; flex-direction: column; gap: 12px;
+  overflow: hidden;
+}
+#admin-box h2 {
+  margin: 0; font-size: 19px; font-weight: 900;
+  color: #ef4444; display: flex; align-items: center; justify-content: space-between;
+}
+#admin-box h2 button {
+  background: rgba(255,255,255,0.1); border: 0; color: #fff;
+  width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+}
+#admin-login, #admin-panel { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+#admin-panel { display: none; }
+#admin-login input {
+  width: 100%; height: 44px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.16); background: #171923;
+  color: #fff; padding: 0 12px; outline: none; font-size: 14px;
+}
+#admin-login button {
+  height: 44px; border: 0; border-radius: 999px;
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  color: #fff; font-weight: 900; cursor: pointer; font-size: 15px;
+}
+.admin-err { min-height: 18px; color: #f87171; font-size: 12px; font-weight: 800; text-align: center; }
+.admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.admin-stat {
+  background: rgba(255,255,255,0.06); border-radius: 14px;
+  padding: 10px; text-align: center;
+}
+.admin-stat b { display: block; font-size: 22px; color: #f5b942; font-weight: 900; }
+.admin-stat span { font-size: 11px; color: #94a3b8; }
+.admin-tabs { display: flex; gap: 6px; overflow-x: auto; }
+.admin-tabs button {
+  flex: 0 0 auto; padding: 6px 14px; border-radius: 999px;
+  background: rgba(255,255,255,0.08); color: #e2e8f0;
+  border: 1px solid rgba(255,255,255,0.12);
+  font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.admin-tabs button.on {
+  background: rgba(245,185,66,0.22); border-color: #f5b942; color: #f5b942;
+}
+.admin-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.admin-row {
+  background: rgba(255,255,255,0.05); border-radius: 14px;
+  padding: 10px 12px; display: flex; align-items: center;
+  justify-content: space-between; gap: 8px;
+}
+.admin-row .info { flex: 1; min-width: 0; }
+.admin-row .info b { display: block; font-size: 14px; }
+.admin-row .info span { font-size: 11px; color: #94a3b8; }
+.admin-row .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.admin-row .btns button {
+  padding: 5px 10px; border-radius: 999px; font-size: 11px;
+  font-weight: 900; cursor: pointer; border: 0; color: #fff;
+}
+.admin-row .btns .give { background: #16a34a; }
+.admin-row .btns .xp { background: #22c5ee; }
+.admin-row .btns .ban { background: #ef4444; }
+.admin-row .btns .unban { background: #6b7280; }
+.admin-section-title { font-size: 13px; font-weight: 900; color: #f5b942; margin-top: 4px; }
+.admin-add-form { display: flex; gap: 6px; }
+.admin-add-form input {
+  flex: 1; height: 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
+  background: #171923; color: #fff; padding: 0 12px; outline: none; font-size: 13px;
+}
+.admin-add-form button {
+  height: 40px; padding: 0 16px; border: 0; border-radius: 999px;
+  background: linear-gradient(135deg, #f5b942, #ffd975); color: #3a2100;
+  font-weight: 900; font-size: 13px; cursor: pointer;
+}
+</style>
+
+<div id="admin-fab" title="لوحة الأدمن">🛡️</div>
+
+<div id="admin-modal">
+  <div id="admin-box">
+    <h2>🛡️ لوحة الأدمن <button onclick="adminClose()">✕</button></h2>
+
+    <div id="admin-login">
+      <input id="admin-user" placeholder="اسم المستخدم" autocomplete="off" />
+      <input id="admin-pass" type="password" placeholder="كلمة المرور" autocomplete="off" />
+      <div class="admin-err" id="admin-err"></div>
+      <button onclick="adminLogin()">دخول</button>
+    </div>
+
+    <div id="admin-panel">
+      <div class="admin-stats" id="admin-stats"></div>
+      <div class="admin-tabs" id="admin-tabs">
+        <button class="on" data-admin-tab="players">اللاعبون</button>
+        <button data-admin-tab="rooms">الغرف</button>
+        <button data-admin-tab="messages">الرسائل</button>
+      </div>
+      <div id="admin-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const ADMIN_USER = 'PeterAdmin';
+  const ADMIN_PASS = '@12345@12345';
+  let isAdmin = false;
+  let adminTab = 'players';
+
+  // فتح اللوحة بضغطة طويلة على الشعار (أو 5 ضغطات سريعة)
+  let clickCount = 0, clickTimer = null;
+  function attachFab() {
+    const fab = document.getElementById('admin-fab');
+    if (!fab) return;
+    // يظهر فقط إذا المستخدم مسجّل دخول
+    const p = localStorage.getItem('zenoplay_profile') || localStorage.getItem('zunoplay.v1');
+    if (p) fab.classList.add('show');
+  }
+
+  window.adminOpen = function () {
+    document.getElementById('admin-modal').classList.add('open');
+    if (isAdmin) { document.getElementById('admin-login').style.display = 'none'; document.getElementById('admin-panel').style.display = 'flex'; loadAdminData(); }
+  };
+  window.adminClose = function () {
+    document.getElementById('admin-modal').classList.remove('open');
+  };
+  window.adminLogin = function () {
+    const u = document.getElementById('admin-user').value.trim();
+    const p = document.getElementById('admin-pass').value;
+    if (u === ADMIN_USER && p === ADMIN_PASS) {
+      isAdmin = true;
+      document.getElementById('admin-err').textContent = '';
+      document.getElementById('admin-login').style.display = 'none';
+      document.getElementById('admin-panel').style.display = 'flex';
+      loadAdminData();
+    } else {
+      document.getElementById('admin-err').textContent = 'بيانات الدخول غير صحيحة';
+    }
+  };
+
+  // ════════ تحميل بيانات اللوحة ════════
+  async function loadAdminData() {
+    const sb = window.supabase?.createClient?.(
+      window.CONFIG?.SUPABASE_URL || 'https://wxymcmzqwjxkupxptbmk.supabase.co',
+      window.CONFIG?.SUPABASE_ANON_KEY || 'sb_publishable_ugmea_GTtEtFy3UO17tcDg_cl7oviLz'
+    );
+    if (!sb) { document.getElementById('admin-content').innerHTML = '<p style="color:#f87171">Supabase غير متاح</p>'; return; }
+
+    // إحصائيات
+    const [profiles, rooms, messages] = await Promise.all([
+      sb.from('profiles').select('*').limit(500),
+      sb.from('rooms').select('*').limit(500),
+      sb.from('messages').select('*').limit(500)
+    ]);
+    document.getElementById('admin-stats').innerHTML = `
+      <div class="admin-stat"><b>${profiles.data?.length || 0}</b><span>لاعب</span></div>
+      <div class="admin-stat"><b>${rooms.data?.length || 0}</b><span>غرفة</span></div>
+      <div class="admin-stat"><b>${messages.data?.length || 0}</b><span>رسالة</span></div>
+    `;
+
+    if (adminTab === 'players') renderPlayers(profiles.data || [], sb);
+    else if (adminTab === 'rooms') renderRooms(rooms.data || [], sb);
+    else if (adminTab === 'messages') renderMessages(messages.data || [], sb);
+  }
+
+  function renderPlayers(rows, sb) {
+    const box = document.getElementById('admin-content');
+    box.innerHTML = `
+      <div class="admin-section-title">اللاعبون (${rows.length})</div>
+      <div class="admin-list" id="admin-players-list"></div>
+    `;
+    const list = document.getElementById('admin-players-list');
+    list.innerHTML = rows.map(p => `
+      <div class="admin-row">
+        <div class="info">
+          <b>${p.username || 'بدون اسم'} ${p.flag || ''}</b>
+          <span>${p.coins || 0} عملة · Lv.${p.level || 1} · ${p.karma || 0} كارما</span>
+        </div>
+        <div class="btns">
+          <button class="give" onclick="adminGive('${p.id}', 100)">+100</button>
+          <button class="give" onclick="adminGive('${p.id}', 1000)">+1000</button>
+          <button class="xp" onclick="adminGiveXp('${p.id}', 100)">+100XP</button>
+          <button class="ban" onclick="adminBan('${p.id}')">حظر</button>
+        </div>
+      </div>
+    `).join('') || '<p style="color:#94a3b8;text-align:center">لا لاعبين بعد</p>';
+  }
+
+  function renderRooms(rows, sb) {
+    const box = document.getElementById('admin-content');
+    box.innerHTML = `
+      <div class="admin-section-title">الغرف (${rows.length})</div>
+      <div class="admin-list">${rows.map(r => `
+        <div class="admin-row">
+          <div class="info"><b>${r.flag || ''} ${r.name || ''}</b><span>${r.sub || ''} · ${r.host_name || ''}</span></div>
+          <div class="btns"><button class="ban" onclick="adminDeleteRoom('${r.id}')">حذف</button></div>
+        </div>
+      `).join('') || '<p style="color:#94a3b8;text-align:center">لا غرف بعد</p>'}</div>
+    `;
+  }
+
+  function renderMessages(rows, sb) {
+    const box = document.getElementById('admin-content');
+    box.innerHTML = `
+      <div class="admin-section-title">آخر الرسائل (${rows.length})</div>
+      <div class="admin-list">${rows.slice(-30).reverse().map(m => `
+        <div class="admin-row">
+          <div class="info"><b>${(m.sender_name || m.sender_id || '؟').slice(0,20)}</b><span>${(m.content || '').slice(0,60)}</span></div>
+        </div>
+      `).join('') || '<p style="color:#94a3b8;text-align:center">لا رسائل بعد</p>'}</div>
+    `;
+  }
+
+  // ════════ إجراءات الأدمن ════════
+  window.adminGive = async function (id, coins) {
+    if (!isAdmin) return;
+    const sb = window.supabase?.createClient?.(
+      window.CONFIG?.SUPABASE_URL || 'https://wxymcmzqwjxkupxptbmk.supabase.co',
+      window.CONFIG?.SUPABASE_ANON_KEY || 'sb_publishable_ugmea_GTtEtFy3UO17tcDg_cl7oviLz'
+    );
+    if (!sb) return alert('Supabase غير متاح');
+    const { data } = await sb.from('profiles').select('coins').eq('id', id).maybeSingle();
+    const newCoins = (data?.coins || 0) + coins;
+    await sb.from('profiles').update({ coins: newCoins }).eq('id', id);
+    alert(`تم إعطاء ${coins} عملة`);
+    loadAdminData();
+  };
+
+  window.adminGiveXp = async function (id, xp) {
+    if (!isAdmin) return;
+    const sb = window.supabase?.createClient?.(
+      window.CONFIG?.SUPABASE_URL || 'https://wxymcmzqwjxkupxptbmk.supabase.co',
+      window.CONFIG?.SUPABASE_ANON_KEY || 'sb_publishable_ugmea_GTtEtFy3UO17tcDg_cl7oviLz'
+    );
+    if (!sb) return alert('Supabase غير متاح');
+    const { data } = await sb.from('profiles').select('xp').eq('id', id).maybeSingle();
+    const newXp = (data?.xp || 0) + xp;
+    await sb.from('profiles').update({ xp: newXp, level: 1 + Math.floor(newXp / 100) }).eq('id', id);
+    alert(`تم إعطاء ${xp} XP`);
+    loadAdminData();
+  };
+
+  window.adminBan = async function (id) {
+    if (!isAdmin) return;
+    if (!confirm('حظر هذا اللاعب؟')) return;
+    const sb = window.supabase?.createClient?.(
+      window.CONFIG?.SUPABASE_URL || 'https://wxymcmzqwjxkupxptbmk.supabase.co',
+      window.CONFIG?.SUPABASE_ANON_KEY || 'sb_publishable_ugmea_GTtEtFy3UO17tcDg_cl7oviLz'
+    );
+    if (!sb) return;
+    await sb.from('profiles').update({ username: 'محظور', bio: 'banned' }).eq('id', id);
+    alert('تم الحظر');
+    loadAdminData();
+  };
+
+  window.adminDeleteRoom = async function (id) {
+    if (!isAdmin) return;
+    if (!confirm('حذف هذه الغرفة؟')) return;
+    const sb = window.supabase?.createClient?.(
+      window.CONFIG?.SUPABASE_URL || 'https://wxymcmzqwjxkupxptbmk.supabase.co',
+      window.CONFIG?.SUPABASE_ANON_KEY || 'sb_publishable_ugmea_GTtEtFy3UO17tcDg_cl7oviLz'
+    );
+    if (!sb) return;
+    await sb.from('rooms').delete().eq('id', id);
+    alert('تم الحذف');
+    loadAdminData();
+  };
+
+  // ════════ التبويبات ════════
+  document.addEventListener('click', e => {
+    const tab = e.target.closest('[data-admin-tab]');
+    if (tab) {
+      document.querySelectorAll('[data-admin-tab]').forEach(b => b.classList.remove('on'));
+      tab.classList.add('on');
+      adminTab = tab.dataset.adminTab;
+      loadAdminData();
+    }
+  });
+
+  // ════════ ربط زر الأدمن ════════
+  document.addEventListener('DOMContentLoaded', () => {
+    attachFab();
+    const fab = document.getElementById('admin-fab');
+    if (fab) fab.addEventListener('click', window.adminOpen);
+  });
+  setTimeout(attachFab, 800);
+  setTimeout(() => {
+    const fab = document.getElementById('admin-fab');
+    if (fab) fab.addEventListener('click', window.adminOpen);
+  }, 1500);
+})();
+</script>
+<!-- ═══════════ نهاية لوحة الأدمن ═══════════ -->
 </body>
 </html>
