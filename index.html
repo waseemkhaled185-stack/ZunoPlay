@@ -565,6 +565,79 @@ details{background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:v
 .tools i{width:50px;height:50px;border-radius:16px;background:#8a1c3c14;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px}
 .emojis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .emojis button{font-size:28px;padding:4px}
+
+/* ═══ لعبة 77 ═══ */
+#g77{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
+.g7dim{flex:1;min-height:24px;background:#0008}
+.g7box{position:relative;flex:none;max-height:96%;overflow-y:auto;border-radius:18px 18px 0 0;padding:8px 8px 10px;background:radial-gradient(circle at 50% 30%,#c04cff55,transparent 55%),linear-gradient(#1b1450,#4a128f 60%,#2a0a5c)}
+.g7top{display:flex;direction:rtl;flex-direction:row-reverse;align-items:center;gap:6px}
+.g7top button{width:32px;height:32px;border-radius:50%;background:#0b0730;border:1.5px solid #ffffffaa;color:#fff;font-size:15px;font-weight:900;order:0}
+.g7bal{order:3;display:flex;align-items:center;gap:6px;background:#0b0730;border:1px solid #f5b942;border-radius:20px;padding:4px 12px;font-weight:900;color:#ffe27a;direction:ltr}
+.g7no{order:2;flex:1;text-align:center;font-size:11.5px;color:#cfc2ff}
+.g7lead,.g7log{position:absolute;top:50px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;font-size:20px;z-index:2}
+.g7lead{left:8px}.g7log{right:8px}
+.g7lead b,.g7log b{font-size:9.5px}
+.g7lead i{font-style:normal;font-size:15px;margin-bottom:-6px;z-index:1}
+.g7lead img{width:40px;height:40px;border-radius:50%;border:2px solid #ffd54a;object-fit:cover;display:block}
+.g7wheel{position:relative;width:min(74%,300px,38vh);min-width:220px;margin:2px auto 0}
+.g7svg{display:block;width:100%;filter:drop-shadow(0 0 14px #c24bff99)}
+#g7rot{transform-origin:150px 150px}
+.g7s.win path{fill:#ffd21f}
+.g7count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;text-shadow:0 2px 0 #9a5200;direction:ltr;pointer-events:none}
+.g7today{width:max-content;margin:4px auto;background:#0b0730cc;border-radius:20px;padding:3px 16px;font-size:11px;display:flex;align-items:center;gap:18px}
+.g7today b{color:#ffd84a;font-size:17px}
+.g7hist{display:flex;align-items:center;gap:6px;background:#0b0730aa;border-radius:12px;padding:6px 8px 3px;font-size:11px;min-height:36px}
+#g7hist{display:flex;gap:6px;flex:1;overflow:hidden}
+#g7hist span{position:relative;flex:none}
+#g7hist img{width:25px;height:25px;object-fit:contain;display:block}
+#g7hist em{position:absolute;top:-7px;left:-2px;background:#e8241c;border-radius:5px;font-size:7.5px;font-style:normal;padding:0 3px}
+.g7cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;border:2px solid #ff39e1;border-radius:16px;padding:7px;box-shadow:0 0 12px #ff39e188}
+.g7card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:92px;border-radius:12px;background:#47128a;border:2px solid #7d3fd0;color:#fff}
+.g7card>img{width:48px;height:48px;object-fit:contain}
+.g7card>b{font-size:18px;font-weight:900;color:#ffd84a;line-height:1.1;position:relative;z-index:2;text-shadow:0 2px 0 #7a3c00}
+.g7card small{font-size:9.5px;min-height:13px;color:#8dffc0;position:relative;z-index:2}
+.g7card.win{border-color:#ffe14d;background:#8a4dd8;box-shadow:0 0 16px #ffe14d}
+.g7hot{display:none;position:absolute;top:-7px;right:2px;background:linear-gradient(#ff9a1f,#e8241c);border-radius:6px;padding:0 7px;font-size:10px;font-style:normal;font-weight:900;z-index:3}
+.g7card.hot .g7hot{display:block}
+.g7pile{position:absolute;inset:0;pointer-events:none}
+.g7pile i{position:absolute;width:17px;height:17px;border-radius:50%;background:var(--c);border:3px dashed #fff;box-shadow:0 2px 4px #0009;z-index:1}
+.g7box.closed .g7card,.g7box.closed .g7chips{filter:brightness(.62)}
+.g7chips{display:flex;justify-content:space-between;margin-top:8px}
+.g7chip{width:46px;height:46px;border-radius:50%;background:var(--c);border:4px dashed #fff;color:#fff;font-size:11px;font-weight:900;box-shadow:0 0 0 2px var(--c),0 3px 6px #0008;transition:transform .15s}
+.g7chip.on{transform:translateY(-4px) scale(1.12);box-shadow:0 0 0 3px #ffe14d,0 0 14px #ffe14d}
+.g7msg{min-height:16px;margin:5px 0 0;text-align:center;font-size:11.5px;color:#ffd0d0}
+.g7pop{position:absolute;inset:0;z-index:5;background:#0009;display:flex;align-items:flex-end;justify-content:center;border-radius:18px 18px 0 0}
+.g7pop.hidden{display:none}
+.g7panel{position:relative;width:100%;max-height:96%;display:flex;flex-direction:column;background:linear-gradient(#a514d8,#2d0764 45%,#4a0a8c);border:2px solid #ef8bff;border-radius:20px 20px 0 0;padding:10px;box-shadow:0 0 18px #d94bff}
+.g7panel.small{width:88%;align-self:center;border-radius:20px}
+.g7panel h3{margin:0 auto 8px;background:linear-gradient(#3f6bff,#b01bff);border:2px solid #cfa8ff;border-radius:12px;padding:3px 34px;font-size:17px}
+.g7x{position:absolute;top:8px;left:8px;width:30px;height:30px;border-radius:50%;background:#c12bea;border:2px solid #fff;color:#fff}
+.g7body{overflow-y:auto;min-height:200px}
+.g7res{display:flex;align-items:center;justify-content:center;gap:8px;font-size:22px;font-weight:900;color:#ffd84a}
+.g7res img{width:44px;height:44px;object-fit:contain}
+.g7pod{display:flex;direction:rtl;align-items:flex-end;justify-content:center;gap:2px;margin-top:8px}
+.g7pod>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px 10px 0 0;padding:6px 3px 8px;min-height:74px;color:#2b1700}
+.g7pod .p1{background:linear-gradient(#ffd93b,#f5a400);min-height:118px}
+.g7pod .p2{background:linear-gradient(#bfe6ff,#6fb4f0);min-height:100px}
+.g7pod .p3{background:linear-gradient(#ffa640,#e5620a);min-height:90px}
+.g7pod img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#ddd}
+.g7pod .p1 img{width:62px;height:62px;border-color:#fff3b0}
+.g7pod em{font-style:normal;font-weight:900;font-size:13px;margin-top:-10px;background:#fff;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px}
+.g7pod b{font-size:12px;max-width:100%}
+.g7c{display:inline-flex;align-items:center;gap:3px;background:#0b0730cc;color:#ffe27a;border-radius:12px;padding:1px 8px;font-size:11.5px;font-weight:900;direction:ltr}
+.g7rows{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.g7row{display:flex;align-items:center;gap:8px;border:1.5px solid #e48bff;border-radius:12px;padding:5px 10px;margin-top:5px;background:#6b0fae;font-size:13px}
+.g7row i{font-style:normal;font-weight:900;color:#ffe27a;min-width:30px;text-align:center}
+.g7row img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#ffffff22}
+.g7row b{flex:1;min-width:0}
+.g7row small{font-weight:400;color:#d9c2ff}
+.g7row.me{position:sticky;bottom:0;background:linear-gradient(90deg,#3f4bff,#b51bff);margin-top:8px}
+.g7up{color:#7dffb0;font-weight:900;direction:ltr}.g7down{color:#ff9aa8;font-weight:900;direction:ltr}
+.g7help{margin:0;padding-inline-start:20px;font-size:13.5px;line-height:2}
+.g7note{text-align:center;font-size:12px;color:#d9c2ff}
+.g7banner{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:12px 16px;border-radius:18px;background:linear-gradient(120deg,#4a128f,#c01bbd);color:#fff;text-align:start}
+.g7banner i{font-style:normal;font-size:30px;font-weight:900;color:#ffd84a;text-shadow:0 2px 0 #b3200f;direction:ltr}
+.g7banner b{display:block;font-size:16px}
 </style>
 </head>
 <body>
@@ -1302,6 +1375,7 @@ TABS.home = root => {
     <div class="pad">${demoNote()}
       <div class="section"><h2>ألعاب ترفيهية</h2><button class="chip-btn" data-act="gameRooms">غرف الألعاب</button></div>
       <div class="recent"><span class="muted">لعبت مؤخراً:</span>${recent || '<span class="muted">لا شيء بعد</span>'}</div>
+      <button class="g7banner" data-act="g77"><i>77</i><span><b>لعبة 77</b>ألماس ×2 · 77 ×8 · جرس ×2</span></button>
       <div class="games">${Object.entries(SECTIONS).map(tile).join('')}</div>
       <div class="section small"><h2>الأصدقاء</h2><button class="cyan" data-act="gps">${S.gps ? 'GPS مفعّل ›' : 'تشغيل GPS ›'}</button></div>
       <div class="list" id="home-friends"></div>
@@ -1990,11 +2064,12 @@ function roomShell(room) {
     <div class="dock">
       <button class="dbtn" id="v-spk" data-act="roomSpeaker" aria-label="صوت الغرفة">🔊</button>
       <button class="dbtn off" id="v-mic" data-act="voiceMute" aria-label="الميكروفون" disabled>${icon('mic')}</button>
-      <input id="room-input" maxlength="200" placeholder="أدخل نص هنا" data-enter="roomSend">
+      <input id="room-input" maxlength="200" placeholder="اكتب هنا" data-enter="roomSend">
       <button class="dbtn send" data-act="roomSend" aria-label="إرسال">➤</button>
       <button class="dbtn extra" data-act="roomEmoji" aria-label="رموز">😊</button>
       <button class="dbtn extra" data-act="roomGift" aria-label="هدية">🎁</button>
       <button class="dbtn extra" id="v-hand" data-act="roomHand" aria-label="رفع اليد" disabled>✋</button>
+      <button class="dbtn extra" data-act="g77" aria-label="لعبة 77"><b style="font-size:13px;color:#ffd84a">77</b></button>
       <button class="dbtn extra" data-act="roomTools" aria-label="الأدوات">▦</button>
     </div>
   </div>`;
@@ -2249,6 +2324,7 @@ function watchRoom(session) {
   } catch (e) { console.warn('Room channel', e); }
 }
 async function stopRoom() {
+  g77Close();
   const s = live; live = null;
   if (!s) return;
   clearInterval(s.poll); clearTimeout(s.giftTimer);
@@ -2366,7 +2442,7 @@ ACT.roomOnline = () => {
 ACT.roomTools = () => {
   const s = live; if (!s) return;
   const t = (act, ic, label) => `<button data-act="${act}"><i>${ic}</i>${label}</button>`;
-  openLayer(`${sheetHead('أدوات الغرفة')}<div class="tools">${t('roomOnline', '👥', 'أونلاين')}${t('roomInvite', '🔗', 'دعوة')}${t('roomGift', '🎁', 'هدية')}${t('roomSpeaker', s.deaf ? '🔇' : '🔊', s.deaf ? 'شغّل الصوت' : 'اكتم الصوت')}${s.me?.seat != null && s.hostId !== S.uid ? t('roomStand', '⬇️', 'انزل') : ''}${t('roomExit', '🚪', 'خروج')}</div>`);
+  openLayer(`${sheetHead('أدوات الغرفة')}<div class="tools">${t('roomOnline', '👥', 'أونلاين')}${t('roomInvite', '🔗', 'دعوة')}${t('roomGift', '🎁', 'هدية')}${t('g77', '🎰', 'لعبة 77')}${t('roomSpeaker', s.deaf ? '🔇' : '🔊', s.deaf ? 'شغّل الصوت' : 'اكتم الصوت')}${s.me?.seat != null && s.hostId !== S.uid ? t('roomStand', '⬇️', 'انزل') : ''}${t('roomExit', '🚪', 'خروج')}</div>`);
 };
 ACT.roomExit = () => { closeLayer(); back(); };
 ACT.roomInvite = async () => {
@@ -3264,6 +3340,264 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && S.entered && S.authed) pullProfile().then(() => { if (!curScreen && curTab === 'me') renderTab(); });
 });
 boot();
+
+/* ═══════════ لعبة 77: ألماس ×2 · 77 ×8 · جرس ×2 ═══════════ */
+const G77_SECTORS = [2, 0, 2, 0, 2, 0, 2, 1, 0];   // 0 ألماس · 1 سبعة · 2 جرس (مع عقارب الساعة من الأعلى)
+const G77_KEYS = ['diamond', '77', 'bell'], G77_NAMES = ['الألماس', '77', 'الجرس'], G77_MULT = [2, 8, 2];
+const G77_CHIPS = [[10, '#2ea31f'], [100, '#1496c9'], [1000, '#1d6fe0'], [10000, '#e07b12'], [100000, '#d52a20'], [1000000, '#d81b9c']];
+const G77_ROUND = 26, G77_BET = 15, G77_SPIN = 6;
+const g77svg = body => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${body}</svg>`);
+/* رسومات مؤقتة تظهر إلى أن ترفع صورك: diamond.png و 77.png و bell.png */
+const G77_ART = [
+  g77svg('<path d="M28 18h44l20 24-42 46L8 42z" fill="#4fd6ff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M8 42h84M28 18l10 24 12 46 12-46 10-24M38 42l12-24 12 24" fill="none" stroke="#fff" stroke-width="2.5"/>'),
+  g77svg('<g fill="#e8241c" stroke="#ffd93b" stroke-width="5" stroke-linejoin="round"><path d="M6 22h42v12L30 82H14l18-46H6z"/><path d="M52 22h42v12L76 82H60l18-46H52z"/></g>'),
+  g77svg('<g fill="#ffc525" stroke="#8a5200" stroke-width="3" stroke-linejoin="round"><circle cx="50" cy="14" r="7"/><path d="M22 72c10-12 4-52 28-52s18 40 28 52z"/><rect x="16" y="70" width="68" height="10" rx="5"/><circle cx="50" cy="87" r="8"/></g>')
+];
+const g77img = [...G77_ART];
+function g77LoadImages() {
+  G77_KEYS.forEach((k, i) => {
+    const im = new Image();
+    im.onload = () => { g77img[i] = k + '.png'; document.querySelectorAll(`[data-g77="${i}"]`).forEach(el => el.setAttribute(el.tagName === 'IMG' ? 'src' : 'href', g77img[i])); };
+    im.src = k + '.png';
+  });
+}
+const g77pic = (i, cls = '') => `<img class="${cls}" data-g77="${i}" src="${g77img[i]}" alt="${G77_NAMES[i]}">`;
+const g77short = n => n >= 1e6 ? +(n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? +(n / 1e3).toFixed(1) + 'K' : String(n);
+const g77coin = n => `<span class="g7c">${icon('goldcoin', 'sm')} ${fmt(n)}</span>`;
+const g77day = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Amman' });
+let G = null;
+
+function g77Wheel() {
+  const pt = (a, r) => { const x = a * Math.PI / 180; return `${(150 + r * Math.sin(x)).toFixed(1)} ${(150 - r * Math.cos(x)).toFixed(1)}`; };
+  const fills = ['url(#g7b)', 'url(#g7g)', 'url(#g7p)'];
+  const sec = G77_SECTORS.map((t, i) => `<g id="g7s${i}" class="g7s"><path d="M150 150L${pt(i * 40 - 20, 122)}A122 122 0 0 1 ${pt(i * 40 + 20, 122)}Z" fill="${fills[t]}" stroke="#ffd54a" stroke-width="2.5"/><image data-g77="${t}" href="${g77img[t]}" x="125" y="38" width="50" height="50" transform="rotate(${i * 40} 150 150)"/></g>`).join('');
+  const lamps = Array.from({ length: 18 }, (_, i) => `<circle cx="${pt(i * 20 + 10, 132).replace(' ', '" cy="')}" r="3.2" fill="${i % 2 ? '#fff6c0' : '#d77bff'}"/>`).join('');
+  return `<svg viewBox="0 0 300 300" class="g7svg"><defs><radialGradient id="g7b"><stop offset=".25" stop-color="#8fe0ff"/><stop offset="1" stop-color="#1257d6"/></radialGradient><radialGradient id="g7p"><stop offset=".25" stop-color="#e6a2ff"/><stop offset="1" stop-color="#6d12b8"/></radialGradient><radialGradient id="g7g"><stop offset=".25" stop-color="#d4ff7a"/><stop offset="1" stop-color="#2a9413"/></radialGradient></defs>
+    <circle cx="150" cy="150" r="146" fill="none" stroke="#d45bff" stroke-width="5"/><circle cx="150" cy="150" r="132" fill="none" stroke="#f4a915" stroke-width="20"/><circle cx="150" cy="150" r="123" fill="none" stroke="#ffe36b" stroke-width="3"/>
+    <g id="g7rot">${sec}</g>${lamps}
+    <circle cx="150" cy="150" r="37" fill="#f6ab12" stroke="#ffe889" stroke-width="6"/>
+    <path d="M133 6h34l-17 30z" fill="#ff3fa4" stroke="#ffe36b" stroke-width="4" stroke-linejoin="round"/></svg>`;
+}
+function g77Open() {
+  closeLayer();
+  if (G) return;
+  const el = document.createElement('div');
+  el.id = 'g77';
+  el.innerHTML = `<div class="g7dim" data-act="g77Close"></div><div class="g7box" dir="rtl">
+    <div class="g7top"><span class="g7bal">${icon('goldcoin', 'sm')}<span data-coins>${fmt(S.coins)}</span></span><span class="g7no" id="g7no"></span>
+      <button data-act="g77Close" aria-label="إغلاق">✕</button><button data-act="g77Help" aria-label="طريقة اللعب">؟</button><button data-act="g77Mute" id="g7mute" aria-label="الصوت">🔊</button></div>
+    <button class="g7lead" data-act="g77Rank" aria-label="الترتيب"><i>👑</i><span id="g7lead">🏆</span><b>الترتيب</b></button>
+    <button class="g7log" data-act="g77Log" aria-label="سجل اللعب">📋<b>السجل</b></button>
+    <div class="g7wheel">${g77Wheel()}<div class="g7count" id="g7count">··</div></div>
+    <div class="g7today">إجمالي الأرباح اليوم <b id="g7today">0</b></div>
+    <div class="g7hist"><span>نتيجة:</span><div id="g7hist"></div></div>
+    <div class="g7cards" dir="ltr">${[0, 1, 2].map(i => `<button class="g7card" id="g7c${i}" data-act="g77Bet" data-arg="${i}"><em class="g7hot">Hot</em>${g77pic(i)}<b>x${G77_MULT[i]}</b><small id="g7m${i}"></small><span class="g7pile" id="g7p${i}"></span></button>`).join('')}</div>
+    <div class="g7chips" dir="ltr">${G77_CHIPS.map(([v, c]) => `<button class="g7chip" style="--c:${c}" data-act="g77Chip" data-arg="${v}">${g77short(v)}</button>`).join('')}</div>
+    <p class="g7msg" id="g7msg"></p>
+    <div class="g7pop hidden" id="g7pop"></div>
+  </div>`;
+  $('#app').appendChild(el);
+  G = { el, chip: 10, round: null, s: null, at: 0, seen: {}, spun: null, shown: null, mute: false, local: !sb, busy: false, lastSec: -1, turns: 0 };
+  g77LoadImages();
+  ACT.g77Chip(10);
+  g77Poll();
+  G.poll = setInterval(g77Poll, 1500);
+  G.tick = setInterval(g77Tick, 250);
+}
+function g77Close() {
+  if (!G) return;
+  clearInterval(G.poll); clearInterval(G.tick);
+  G.el.remove(); G = null; refreshCoins();
+}
+window.addEventListener('popstate', g77Close);
+const g77Msg = t => { const el = document.getElementById('g7msg'); if (el) el.textContent = t || ''; };
+const g77Beep = (f, ms) => { if (G && !G.mute) beep(f, ms); };
+
+/* ── وضع تجريبي بدون خادم ── */
+function g77Local() {
+  const L77 = S.g77 = S.g77 || { bets: [], rounds: {} };
+  const t = Date.now() / 1000, cur = Math.floor(t / G77_ROUND), el = t - cur * G77_ROUND;
+  const draw = r => (L77.rounds[r] ??= Math.floor(Math.random() * 9));
+  L77.bets.filter(b => !b.paid && (b.round < cur || el >= G77_BET)).forEach(b => {
+    const won = G77_SECTORS[draw(b.round)] === b.pick;
+    b.paid = true; b.win = won ? b.amount * G77_MULT[b.pick] : 0;
+    if (b.win) { S.coins += b.win; save(); }
+  });
+  if (el >= G77_BET) draw(cur);
+  L77.bets = L77.bets.slice(-200);
+  Object.keys(L77.rounds).filter(r => r < cur - 20).forEach(r => delete L77.rounds[r]);
+  const today = L77.bets.filter(b => b.day === g77day()).reduce((a, b) => a + (b.win || 0), 0);
+  const me = { name: myName(), avatar: S.profile?.avatar || '' };
+  const mineWin = L77.bets.filter(b => b.round === cur).reduce((a, b) => a + (b.win || 0), 0);
+  return {
+    round: cur, elapsed: el, winner: el >= G77_BET ? L77.rounds[cur] : null, coins: S.coins, today,
+    bets: L77.bets.filter(b => b.round === cur).map(b => ({ id: b.id, pick: b.pick, amount: b.amount, mine: true })),
+    history: Object.keys(L77.rounds).map(Number).filter(r => r < cur).sort((a, b) => b - a).slice(0, 8).map(r => L77.rounds[r]),
+    top: mineWin ? [{ ...me, win: mineWin }] : [], leader: today ? me : null
+  };
+}
+async function g77Poll() {
+  const g = G; if (!g || g.busy) return;
+  if (g.local) return g77Apply(g77Local());
+  if (!S.authed || !S.profile) return g77Msg('سجّل الدخول حتى تلعب');
+  const res = await db(c => c.rpc('zuno77_state'));
+  if (G !== g) return;
+  if (res.error) return g77Msg(missingFn(res.error) || res.error.code === 'PGRST202' ? 'شغّل كود zuno_77.sql في Supabase' : 'تعذّر الاتصال، أعد المحاولة');
+  g77Apply(res.data);
+}
+function g77Coins(v) {
+  if (v == null) return;
+  if (S.syncedCoins != null && Math.round(S.coins) !== Math.round(S.syncedCoins)) return void syncWallet();
+  S.coins = Number(v); S.syncedCoins = S.coins; refreshCoins(); persist();
+}
+function g77Apply(d) {
+  if (!G || !d) return;
+  const first = G.round == null;
+  if (d.round !== G.round) {
+    G.round = d.round; G.seen = {};
+    [0, 1, 2].forEach(i => { document.getElementById('g7p' + i).innerHTML = ''; document.getElementById('g7c' + i).classList.remove('win'); });
+    document.querySelectorAll('.g7s').forEach(x => x.classList.remove('win'));
+    document.getElementById('g7pop').classList.add('hidden');
+    g77Msg('');
+  }
+  G.s = d; G.at = performance.now();
+  if (!G.local) g77Coins(d.coins); else refreshCoins();
+  document.getElementById('g7no').textContent = `الجولة: ${d.round % 10000}`;
+  document.getElementById('g7today').textContent = fmt(d.today || 0);
+  document.getElementById('g7lead').innerHTML = d.leader ? `<img src="${esc(personAvatar(d.leader))}" alt="">` : '🏆';
+  const hist = (d.history || []).map((w, i) => `<span>${i ? '' : '<em>New</em>'}${g77pic(G77_SECTORS[w])}</span>`).join('');
+  const hb = document.getElementById('g7hist');
+  if (hb.dataset.key !== String(d.history)) { hb.dataset.key = String(d.history); hb.innerHTML = hist; }
+  const tot = [0, 0, 0], mine = [0, 0, 0];
+  (d.bets || []).forEach(b => {
+    tot[b.pick] += Number(b.amount); if (b.mine) mine[b.pick] += Number(b.amount);
+    if (!G.seen[b.id]) { G.seen[b.id] = 1; g77Fly(b, !first); }
+  });
+  const hot = Math.max(...tot);
+  [0, 1, 2].forEach(i => {
+    document.getElementById('g7c' + i).classList.toggle('hot', hot > 0 && tot[i] === hot);
+    document.getElementById('g7m' + i).textContent = mine[i] ? `رهانك ${g77short(mine[i])}` : '';
+  });
+  g77Tick();
+}
+/** الفيشة تطير إلى الكرت وتبقى فوقه حتى نهاية الجولة */
+function g77Fly(b, animate) {
+  const pile = document.getElementById('g7p' + b.pick); if (!pile) return;
+  const chip = document.createElement('i');
+  const color = (G77_CHIPS.find(c => c[0] === Number(b.amount)) || G77_CHIPS[0])[1];
+  chip.style.setProperty('--c', color);
+  const k = Number(String(b.id).replace(/\D/g, '')) || 0;
+  chip.style.left = `${6 + (k * 37) % 76}%`; chip.style.top = `${10 + (k * 53) % 68}%`;
+  pile.appendChild(chip);
+  while (pile.children.length > 30) pile.firstChild.remove();
+  const from = document.querySelector(b.mine ? `.g7chip[data-arg="${b.amount}"]` : '.g7lead');
+  if (!animate || !from || !chip.animate) return;
+  const a = from.getBoundingClientRect(), z = chip.getBoundingClientRect();
+  chip.animate([{ transform: `translate(${a.left - z.left}px,${a.top - z.top}px) scale(1.4)` }, { transform: 'none' }], { duration: 550, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  if (!b.mine) g77Beep(880, 60);
+}
+function g77Tick() {
+  if (!G?.s) return;
+  const el = G.s.elapsed + (performance.now() - G.at) / 1000;
+  const betting = el < G77_BET;
+  const count = document.getElementById('g7count');
+  const sec = betting ? Math.max(0, Math.ceil(G77_BET - el) - 1) : -1;
+  count.textContent = betting ? String(sec).padStart(2, '0') : '';
+  if (betting && sec < 3 && sec !== G.lastSec) g77Beep(520, 90);
+  G.lastSec = sec;
+  G.el.querySelector('.g7box').classList.toggle('closed', !betting);
+  const w = G.s.winner;
+  if (w == null) return;
+  if (G.spun !== G.s.round) {
+    G.spun = G.s.round;
+    const rot = document.getElementById('g7rot');
+    const left = Math.max(0, G77_BET + G77_SPIN - el - .4);
+    G.turns += 6;
+    rot.style.transition = left > .8 ? `transform ${left}s cubic-bezier(.15,.75,.15,1)` : 'none';
+    rot.style.transform = `rotate(${G.turns * 360 - w * 40}deg)`;
+  }
+  if (el >= G77_BET + G77_SPIN && G.shown !== G.s.round) {
+    G.shown = G.s.round;
+    document.getElementById('g7s' + w).classList.add('win');
+    document.getElementById('g7c' + G77_SECTORS[w]).classList.add('win');
+    g77Result(w);
+  }
+}
+const g77Podium = list => `<div class="g7pod">${[1, 0, 2].map(i => { const p = list[i]; return `<div class="p${i + 1}">${p ? `<img src="${esc(personAvatar(p))}" alt=""><em>${i + 1}</em><b class="ellipsis">${esc(p.name)}</b>${g77coin(p.win)}` : `<em>${i + 1}</em>`}</div>`; }).join('')}</div>`;
+function g77Result(w) {
+  const t = G77_SECTORS[w], mine = (G.s.bets || []).filter(b => b.mine);
+  const won = mine.filter(b => b.pick === t).reduce((a, b) => a + b.amount * G77_MULT[t], 0);
+  const title = !mine.length ? 'عدم المشاركة !' : won ? `ربحت ${fmt(won)} 🎉` : 'حظ أوفر';
+  const pop = document.getElementById('g7pop');
+  pop.innerHTML = `<div class="g7panel small"><h3>${title}</h3><div class="g7res">${g77pic(t)}<b>x${G77_MULT[t]}</b></div>${g77Podium(G.s.top || [])}</div>`;
+  pop.dataset.kind = 'result';
+  pop.classList.remove('hidden');
+  g77Beep(won ? 990 : 330, 260);
+}
+function g77Panel(title, body) {
+  const pop = document.getElementById('g7pop'); if (!pop) return;
+  pop.innerHTML = `<div class="g7panel"><h3>${title}</h3><button class="g7x" data-act="g77Hide" aria-label="إغلاق">✕</button><div class="g7body">${body}</div></div>`;
+  pop.dataset.kind = 'panel';
+  pop.classList.remove('hidden');
+}
+ACT.g77 = g77Open;
+ACT.g77Close = g77Close;
+ACT.g77Hide = () => document.getElementById('g7pop')?.classList.add('hidden');
+ACT.g77Mute = () => { if (!G) return; G.mute = !G.mute; document.getElementById('g7mute').textContent = G.mute ? '🔇' : '🔊'; };
+ACT.g77Chip = v => {
+  if (!G) return;
+  G.chip = Number(v);
+  G.el.querySelectorAll('.g7chip').forEach(b => b.classList.toggle('on', Number(b.dataset.arg) === G.chip));
+};
+ACT.g77Bet = async i => {
+  const g = G; if (!g?.s || g.busy) return;
+  const pick = Number(i), amount = g.chip;
+  if (g.s.elapsed + (performance.now() - g.at) / 1000 >= G77_BET) return g77Msg('انتهى وقت الرهان، انتظر الجولة الجاية');
+  if (S.coins < amount) return g77Msg('رصيدك غير كافٍ');
+  g.busy = true; g77Msg('');
+  try {
+    if (g.local) {
+      if (!spend(amount)) return;
+      (S.g77 = S.g77 || { bets: [], rounds: {} }).bets.push({ id: Date.now(), round: g.s.round, pick, amount, day: g77day(), paid: false, win: 0 });
+      save(); g.busy = false; g77Apply(g77Local());
+    } else {
+      await syncWallet();
+      const res = await db(c => c.rpc('zuno77_bet', { p_pick: pick, p_amount: amount }));
+      if (G !== g) return;
+      if (res.error) return g77Msg(missingFn(res.error) || res.error.code === 'PGRST202' ? 'شغّل كود zuno_77.sql في Supabase' : String(res.error.message || 'تعذّر إرسال الرهان').replace(/^ERROR:\s*/i, ''));
+      g77Apply(res.data);
+    }
+    g77Beep(700, 80);
+  } finally { g.busy = false; }
+};
+ACT.g77Help = () => g77Panel('طريقة اللعب', `<ol class="g7help"><li>اختر قيمة الفيشة من تحت.</li><li>اضغط على الكرت اللي بدك تراهن عليه: الألماس أو 77 أو الجرس. بتقدر تضغط أكثر من مرة.</li><li>معك 15 ثانية، وبعدها بتلف العجلة.</li><li>إذا وقف السهم على اختيارك: الألماس والجرس يرجعلك الرهان ×2، و 77 يرجعلك ×8.</li><li>العجلة فيها 4 خانات ألماس و4 جرس وخانة واحدة 77.</li><li>الترتيب لأكثر 10 ربحوا اليوم.</li></ol><p class="g7note">العملات داخل اللعبة فقط وما إلها قيمة حقيقية.</p>`);
+ACT.g77Rank = async () => {
+  const g = G; if (!g) return;
+  let d;
+  if (g.local) { const s = g77Local(); d = { top: s.today ? [{ ...s.leader, win: s.today }] : [], me: s.today ? { n: 1, win: s.today } : null }; }
+  else {
+    const res = await db(c => c.rpc('zuno77_rank'));
+    if (G !== g) return;
+    if (res.error) return g77Msg('تعذّر تحميل الترتيب');
+    d = res.data;
+  }
+  const top = (d.top || []).slice(0, 10);
+  const rows = top.slice(3).map((p, i) => `<div class="g7row"><i>${i + 4}</i><img src="${esc(personAvatar(p))}" alt=""><b class="ellipsis">${esc(p.name)}</b>${g77coin(p.win)}</div>`).join('');
+  const me = `<div class="g7row me"><i>${d.me ? (d.me.n > 10 ? '10+' : d.me.n) : '-'}</i><img src="${esc(personAvatar({ name: myName(), avatar: S.profile?.avatar }))}" alt=""><b class="ellipsis">${esc(myName())}</b>${g77coin(d.me?.win || 0)}</div>`;
+  g77Panel('الترتيب', `${g77Podium(top)}<div class="g7rows">${rows || (top.length ? '' : '<p class="g7note">لسه ما حدا ربح اليوم</p>')}</div>${me}`);
+};
+ACT.g77Log = async () => {
+  const g = G; if (!g) return;
+  let rows;
+  if (g.local) rows = [...(S.g77?.bets || [])].reverse().slice(0, 30).map(b => ({ ...b, winner: b.paid ? S.g77.rounds[b.round] : null }));
+  else {
+    const res = await db(c => c.rpc('zuno77_log'));
+    if (G !== g) return;
+    if (res.error) return g77Msg('تعذّر تحميل السجل');
+    rows = res.data || [];
+  }
+  g77Panel('سجل اللعب', rows.map(r => `<div class="g7row"><i>${r.round % 10000}</i>${g77pic(r.pick)}<b>${fmt(r.amount)}<br><small>${r.paid && r.winner != null ? 'طلع: ' + G77_NAMES[G77_SECTORS[r.winner]] : 'بانتظار النتيجة'}</small></b><span class="${r.win > 0 ? 'g7up' : 'g7down'}">${!r.paid ? '…' : r.win > 0 ? '+' + fmt(r.win) : '-' + fmt(r.amount)}</span></div>`).join('') || '<p class="g7note">لسه ما لعبت</p>');
+};
 </script>
 </body>
 </html>
