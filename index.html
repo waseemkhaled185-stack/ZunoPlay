@@ -4858,5 +4858,188 @@ ACT.l7Log = async () => {
   }).join('') || '<p class="g7note">لسه ما لعبت</p>');
 };
 </script>
+  <!-- ═══ الكريزما (ZunoPlay) ═══ الصق هذا الكود كاملاً قبل </body> في آخر zuno.html -->
+<script>
+(function () {
+  'use strict';
+  if (window.__zunoCharm) return;
+  window.__zunoCharm = true;
+
+  /* كل 25 عملة من ثمن الهدية = 1 كريزما للمستلم (500 عملة = 20 كريزما) */
+  var KPLC = 25;
+  var TH = [1000, 4000, 12000, 30000, 80000, 160000, 300000, 500000, 1000000, 2000000, 3500000, 6000000, 8500000, 12000000, 16000000, 26000000, 48000000, 86000000, 120000000, 240000000, 360000000];
+  var LABEL = ['1000', '4k', '12k', '30k', '80k', '160k', '300k', '500k', '1000k', '2000k', '3500k', '6000k', '8500k', '12000k', '16000k', '26000k', '48000k', '86000k', '120000k', '240000k', '360000k'];
+  var TNAME = ['نجمة', 'ماسة', 'تاج ذهبي', 'تاج ملكي', 'تاج أرجواني', 'نجمة مجنحة'];
+  var TSTAR = [1, 4, 7, 10, 13, 16]; // رمز يمثّل كل فئة في الشريط
+
+  function tierOf(lv) { return lv <= 0 ? -1 : lv <= 3 ? 0 : lv <= 6 ? 1 : lv <= 9 ? 2 : lv <= 12 ? 3 : lv <= 15 ? 4 : 5; }
+  function levelOf(karma) { var k = Number(karma) || 0, lv = 0; for (var i = 0; i < TH.length; i++) if (k >= TH[i]) lv = i + 1; return lv; }
+  function compact(n) { return n >= 1e6 ? (Math.round(n / 1e5) / 10) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : fmt(n); }
+
+  var SVGS = [
+    /* نجمة */ '<svg viewBox="0 0 32 32"><defs><linearGradient id="kcg0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe57a"/><stop offset="1" stop-color="#f2a10c"/></linearGradient></defs><path d="M16 2.5l4.1 8.6 9.4 1.2-6.9 6.5 1.8 9.3L16 23.6 7.6 28.1l1.8-9.3L2.5 12.3l9.4-1.2z" fill="url(#kcg0)" stroke="#e59a00" stroke-width="1.3" stroke-linejoin="round"/><path d="M16 6l2.5 5.2 5.7.7-4.2 4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>',
+    /* ماسة */ '<svg viewBox="0 0 32 32"><defs><linearGradient id="kcg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ee9ff"/><stop offset=".5" stop-color="#34b6f2"/><stop offset="1" stop-color="#1479d6"/></linearGradient></defs><path d="M9 6h14l5 7-12 15L4 13z" fill="url(#kcg1)" stroke="#0f6fc4" stroke-width="1.2" stroke-linejoin="round"/><path d="M9 6l3 7H4zM23 6l-11 7h16zM12 13l4 15-12-15zM20 13l-4 15 12-15z" fill="#fff" opacity=".22"/><path d="M12 13h8l-4 15z" fill="#fff" opacity=".18"/></svg>',
+    /* تاج ذهبي */ '<svg viewBox="0 0 32 32"><defs><linearGradient id="kcg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe57a"/><stop offset="1" stop-color="#e59a00"/></linearGradient></defs><path d="M5 24h22l2-14-7 5-6-9-6 9-7-5z" fill="url(#kcg2)" stroke="#c98200" stroke-width="1.3" stroke-linejoin="round"/><rect x="5" y="24" width="22" height="4.2" rx="2" fill="#f2b21b" stroke="#c98200" stroke-width="1.2"/><circle cx="16" cy="17.5" r="1.9" fill="#e33"/><circle cx="9.3" cy="20" r="1.4" fill="#3fa9f5"/><circle cx="22.7" cy="20" r="1.4" fill="#3fa9f5"/></svg>',
+    /* تاج ملكي أحمر */ '<svg viewBox="0 0 32 32"><defs><linearGradient id="kcg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b5e"/><stop offset="1" stop-color="#c81e1e"/></linearGradient><linearGradient id="kct3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe57a"/><stop offset="1" stop-color="#d99300"/></linearGradient></defs><path d="M5 23h22l2.4-13-7.4 5.4L16 6l-6 9.4L2.6 10z" fill="url(#kcg3)" stroke="#a31616" stroke-width="1.3" stroke-linejoin="round"/><rect x="5" y="23" width="22" height="4.4" rx="2" fill="url(#kct3)" stroke="#b88200" stroke-width="1.2"/><circle cx="16" cy="16" r="2.2" fill="#ffd84d"/><circle cx="16" cy="5.4" r="2" fill="#ffe57a" stroke="#b88200"/><circle cx="7.6" cy="10.6" r="1.6" fill="#ffe57a" stroke="#b88200"/><circle cx="24.4" cy="10.6" r="1.6" fill="#ffe57a" stroke="#b88200"/></svg>',
+    /* تاج أرجواني */ '<svg viewBox="0 0 32 32"><defs><linearGradient id="kcg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c57bff"/><stop offset="1" stop-color="#7b2fd6"/></linearGradient></defs><path d="M6 23h20l2.2-12.5-6.7 4.8L16 6.5l-5.5 8.8L3.8 10.5z" fill="url(#kcg4)" stroke="#5c1fa8" stroke-width="1.3" stroke-linejoin="round"/><rect x="6" y="23" width="20" height="4.4" rx="2" fill="#8b3ee0" stroke="#5c1fa8" stroke-width="1.2"/><path d="M16 1.6v3.6M14.2 3.4h3.6" stroke="#ffd84d" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="17" r="2" fill="#5ee1ff"/><circle cx="10" cy="19" r="1.4" fill="#ffd84d"/><circle cx="22" cy="19" r="1.4" fill="#ffd84d"/></svg>',
+    /* نجمة مجنحة */ '<svg viewBox="0 0 32 32"><defs><linearGradient id="kcg5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd1e8"/><stop offset=".5" stop-color="#ff7ab8"/><stop offset="1" stop-color="#ffc44d"/></linearGradient></defs><path d="M10.5 14.5C6.5 11 3 11.5 1.5 13.5c2 0 3.5 1.5 4.5 3-2 .2-3.4 1.2-4.2 2.8 3 .1 6-.8 8.6-2.7z" fill="url(#kcg5)" stroke="#d9529a" stroke-width=".9" stroke-linejoin="round"/><path d="M21.5 14.5C25.5 11 29 11.5 30.5 13.5c-2 0-3.5 1.5-4.5 3 2 .2 3.4 1.2 4.2 2.8-3 .1-6-.8-8.6-2.7z" fill="url(#kcg5)" stroke="#d9529a" stroke-width=".9" stroke-linejoin="round"/><path d="M16 6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L16 20.9 10.1 24l1.2-6.5L6.5 12.9 13.1 12z" fill="url(#kcg5)" stroke="#d9529a" stroke-width="1.1" stroke-linejoin="round"/><path d="M16 9.5l1.6 3.4 3.7.5-2.6 2.5" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".75"/></svg>'
+  ];
+
+  function emblem(lv, size) {
+    if (!lv) return '';
+    return '<span class="kc-emb" style="--kc:' + size + 'px">' + SVGS[tierOf(lv)] +
+      '<i class="kc-n' + (lv >= 10 ? ' dbl' : '') + '">' + lv + '</i></span>';
+  }
+  function chipHtml(karma) {
+    var k = Math.max(0, Math.round(Number(karma) || 0)), lv = levelOf(k);
+    return lv ? emblem(lv, 22) + '<span class="kc-val">' + compact(k) + '</span>' : '<span class="kc-val">' + fmt(k) + '</span>';
+  }
+  function chipNode(cls) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'kc-chip ' + (cls || '');
+    b.dataset.act = 'go';
+    b.dataset.arg = 'charm';
+    b.setAttribute('aria-label', 'مستوى الكريزما');
+    b.innerHTML = chipHtml(S.karma);
+    return b;
+  }
+
+  /* ───── صفحة مستوى الكريزما ───── */
+  function charmBody() {
+    var k = Math.max(0, Math.round(Number(S.karma) || 0)), lv = levelOf(k), tier = tierOf(lv);
+    var base = lv ? TH[lv - 1] : 0, to = lv < TH.length ? TH[lv] : null;
+    var pct = to ? Math.min(100, Math.round((k - base) / (to - base) * 100)) : 100;
+    var prog = to
+      ? 'تحتاج <b>' + fmt(to - k) + '</b> لترقية مستوى الكريزما إلى ' + emblem(lv + 1, 24)
+      : 'وصلت لأعلى مستوى كريزما 👑';
+    return '<div class="kc-hero">' + (lv ? emblem(lv, 62) : '<span class="kc-zero">' + fmt(k) + '</span>') +
+        '<b>' + esc(myName()) + ' ' + esc(S.profile && S.profile.flag || '') + '</b>' +
+        '<span class="kc-sub">الكريزما: <b dir="ltr">' + fmt(k) + '</b></span>' +
+        (lv ? '<span class="kc-tname">' + TNAME[tier] + ' · مستوى ' + lv + '</span>' : '<span class="kc-tname">من 1000 تبدأ أول نجمة</span>') +
+      '</div>' +
+      '<div class="kc-prog">' + prog + '<progress max="100" value="' + pct + '"></progress></div>' +
+      '<p class="kc-desc">الكريزما تعبّر عن شعبية اللاعب. تزيدها الهدايا التي تستلمها، وكل ما ارتفعت كريزمتك ارتفع مستواك وظهر رمز مستواك بجانب اسمك. من 0 إلى 999 كريزما يظهر الرقم فقط بدون رمز.</p>' +
+      '<div class="kc-strip">' + TSTAR.map(function (lv0, t) { return emblem(lv0, 34).replace('class="kc-emb"', 'class="kc-emb' + (t === tier ? ' on' : '') + '"'); }).join('') + '</div>' +
+      '<b class="title">كيفية رفع المستوى</b>' +
+      '<div class="kc-how card"><span class="kc-gift">🎁</span><div class="grow"><b>استلام الهدايا</b><div class="muted">كل ' + KPLC + ' عملة ذهبية هدية = 1 كريزما (هدية 500 عملة = 20 كريزما)</div></div><button class="btn small gold-btn" data-act="charmGo">اذهب</button></div>' +
+      '<b class="title">جدول المستويات</b>' +
+      '<div class="kc-table"><div class="kc-th"><span>الرموز</span><span>الكريزما</span></div>' +
+        TH.map(function (t, i) {
+          var n = i + 1;
+          return '<div class="kc-tr' + (k >= t ? ' got' : '') + (n === lv ? ' now' : '') + '"><span class="kc-sym">' + emblem(n, 32) + '</span><span class="kc-th2">' + LABEL[i] + '</span></div>';
+        }).join('') +
+      '</div>';
+  }
+  SCREENS.charm = function (box) {
+    frame(box, 'مستوى الكريزما', '<div class="kc-page">' + charmBody() + '</div>');
+  };
+  ACT.charmGo = function () {
+    history.go(-(history.state?.stack?.length || 0));
+    curScreen = null; renderScreen();
+    ACT.tab('rooms');
+  };
+
+  /* ───── حقن الشارة في الصفحة الرئيسية وملفي ───── */
+  function injectHome(root) {
+    var head = root && root.querySelector('.home-head'); if (!head) return;
+    var coins = head.querySelector('[data-act="coinsInfo"]');
+    var chip = chipNode(levelOf(S.karma) ? '' : 'plain');
+    if (coins && coins.parentNode === head) head.insertBefore(chip, coins.nextSibling); else head.appendChild(chip);
+  }
+  function injectMe(root) {
+    var info = root && root.querySelector('.hero .hero-info'); if (!info) return;
+    var xp = info.querySelector('.xp');
+    var chip = chipNode('hero');
+    if (xp) info.insertBefore(chip, xp); else info.appendChild(chip);
+  }
+  function injectProfile(box) {
+    var col = box && box.querySelector('#screen-body .col'); if (!col || col.querySelector('.kc-prow')) return;
+    var lv = levelOf(S.karma);
+    var row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'kc-prow';
+    row.dataset.act = 'go'; row.dataset.arg = 'charm';
+    row.innerHTML = '<span class="kc-pl"><b>مستوى الكريزما</b><span class="muted">' + (lv ? TNAME[tierOf(lv)] + ' · مستوى ' + lv : 'أقل من 1000') + '</span></span><span class="kc-pr">' + chipHtml(S.karma) + '</span>';
+    col.insertBefore(row, col.firstChild);
+  }
+  function repaint() {
+    if (curScreen && curScreen.name === 'charm') { renderScreen(); return; }
+    document.querySelectorAll('.kc-chip').forEach(function (el) {
+      el.innerHTML = chipHtml(S.karma);
+      el.classList.toggle('plain', !levelOf(S.karma));
+    });
+    var pr = document.querySelector('.kc-prow .kc-pr'); if (pr) pr.innerHTML = chipHtml(S.karma);
+  }
+
+  /* ───── جلب أحدث كريزما من الخادم (بعد استلام الهدايا) ───── */
+  var busy = false;
+  async function refreshKarma() {
+    if (busy || typeof sb === 'undefined' || !sb || !S.authed || !S.profile) return;
+    busy = true;
+    try {
+      var res = await db(function (c) { return c.from('profiles').select('karma').eq('id', S.uid).limit(1); });
+      var k = res && res.data && res.data[0] ? res.data[0].karma : null;
+      if (typeof k === 'number' && k !== S.karma) { S.karma = k; save(); repaint(); }
+    } catch (e) { /* تجاهل */ }
+    busy = false;
+  }
+
+  /* ───── التنسيقات ───── */
+  var css = document.createElement('style');
+  css.textContent =
+    '.kc-chip{display:inline-flex;align-items:center;gap:4px;background:#ffffff22;border:1px solid #ffffff55;border-radius:18px;padding:3px 8px;color:#fff;font-weight:900;font-size:12.5px;flex:none}' +
+    '.kc-chip.plain{background:none;border-color:transparent;padding:2px 6px}' +
+    '.kc-val{direction:ltr}' +
+    '.kc-emb{position:relative;display:inline-flex;width:var(--kc,22px);height:var(--kc,22px);flex:none;vertical-align:middle}' +
+    '.kc-emb svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 2px #0005)}' +
+    '.kc-n{position:absolute;bottom:-2px;inset-inline-end:-4px;font:900 calc(var(--kc,22px)*.4)/1 Cairo,system-ui,sans-serif;color:#fff;text-shadow:0 1px 0 #3a2100,1px 0 0 #3a2100,-1px 0 0 #3a2100,0 -1px 0 #3a2100,0 2px 3px #000}' +
+    '.kc-n.dbl{font-size:calc(var(--kc,22px)*.32);inset-inline-end:-8px}' +
+    '.kc-zero{font-size:34px;font-weight:900;color:#ffe09a}' +
+    '.kc-prow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:var(--card);border-radius:18px;padding:12px;box-shadow:var(--shadow);margin-bottom:10px;text-align:start}' +
+    '.kc-pl{display:flex;flex-direction:column;gap:2px}' +
+    '.kc-pr{display:inline-flex;align-items:center;gap:5px;font-weight:900;font-size:15px}' +
+    '.kc-page{display:flex;flex-direction:column;gap:10px;padding-bottom:10px}' +
+    '.kc-hero{background:linear-gradient(160deg,#5a31a6,#2a1748);color:#fff;border-radius:22px;padding:18px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 10px 24px #2a174840}' +
+    '.kc-hero b{font-size:17px;font-weight:900}' +
+    '.kc-sub{font-size:13px;color:#ffe09a}' +
+    '.kc-tname{font-size:12px;background:#ffffff22;border-radius:14px;padding:2px 12px;font-weight:800}' +
+    '.kc-prog{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px;font-size:12.5px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}' +
+    '.kc-prog progress{width:100%}' +
+    '.kc-desc{font-size:12.5px;color:var(--muted);line-height:1.9;margin:0 2px}' +
+    '.kc-strip{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:12px}' +
+    '.kc-strip .kc-emb{opacity:.35}.kc-strip .kc-emb.on{opacity:1}' +
+    '.kc-how{display:flex;align-items:center;gap:10px}' +
+    '.kc-gift{font-size:26px}' +
+    '.kc-table{background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}' +
+    '.kc-th,.kc-tr{display:flex;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:800}' +
+    '.kc-th{background:#f1ecff}' +
+    '.kc-tr:last-child{border-bottom:0}' +
+    '.kc-th>*, .kc-tr>*{flex:1;text-align:center}' +
+    '.kc-th2{color:var(--muted);direction:ltr}' +
+    '.kc-tr.now{background:#fff6df}' +
+    '.kc-tr.got .kc-th2{color:var(--goldink)}';
+  document.head.appendChild(css);
+
+  /* ───── الربط مع التطبيق ───── */
+  var home = TABS.home;
+  TABS.home = function (root) { home.apply(this, arguments); try { injectHome(root); } catch (e) { console.warn(e); } };
+  var me = TABS.me;
+  TABS.me = function (root) { me.apply(this, arguments); try { injectMe(root); } catch (e) { console.warn(e); } };
+  var prof = SCREENS.profile;
+  SCREENS.profile = function (box, arg) { prof.apply(this, arguments); try { injectProfile(box); } catch (e) { console.warn(e); } };
+
+  /* الصفحة الرئيسية تُرسم قبل تحميل هذا الكود، فنضيف الشارة للحالة الظاهرة */
+  setTimeout(function () {
+    try {
+      if (!document.querySelector('.home-head .kc-chip')) injectHome(document);
+      if (!document.querySelector('.hero .kc-chip')) injectMe(document);
+      if (curScreen && curScreen.name === 'profile') injectProfile(document.getElementById('view-screen'));
+    } catch (e) { console.warn(e); }
+  }, 0);
+  setInterval(refreshKarma, 20000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { refreshKarma(); repaint(); } });
+})();
+</script>
 </body>
 </html>
