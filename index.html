@@ -5173,5 +5173,82 @@ ACT.l7Log = async () => {
   }).join('') || '<p class="g7note">لسه ما لعبت</p>');
 };
 </script>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تشغيل نظام VIP — ZunoPlay</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#0f1220;color:#eef1ff;padding:18px 14px 60px}
+  h1{font-size:20px;margin:0 0 8px}
+  p.lead{margin:0 0 16px;color:#aab2d5;font-size:14px;line-height:1.7}
+  .card{background:#181c31;border:1px solid #2a3052;border-radius:14px;padding:14px;margin-bottom:14px}
+  .card h2{font-size:16px;margin:0 0 6px}
+  .card .meta{font-size:12.5px;color:#9aa3c9;line-height:1.8;margin-bottom:10px}
+  button{width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;background:#4f6bff;color:#fff}
+  button.done{background:#1f9d61}
+  .steps{background:#131730;border:1px dashed #333b66;border-radius:12px;padding:12px;font-size:13px;line-height:1.95;color:#c3c9e8;margin-bottom:16px}
+  .steps b{color:#fff}
+  .tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+  .tbl td,.tbl th{border-bottom:1px solid #2a3052;padding:5px 6px;text-align:right}
+  .tbl th{color:#9aa3c9}
+</style>
+</head>
+<body>
+<h1>نظام VIP الحقيقي — 13 مستوى</h1>
+<p class="lead">اشتراك شهري بـ 50,000 عملة ذهبية. كل 100 عملة تنفقها خلال العضوية = 1 قيمة نمو. رمز VIP يظهر بجانب اسمك في البورفايل بنفس رموز الصور (V1–V13).</p>
+<div class="steps">
+  <b>1) نظام VIP على الخادم (Supabase):</b> اضغط «نسخ كود SQL» ← الصقه في SQL Editor واضغط Run. لازم تظهر <b>ok_vip</b>.<br>
+  (السكربت يضيف جدول vip_members + محرك النمو التلقائي عند أي إنفاق + الاشتراك الشهري. لا يحذف أي بيانات.)<br><br>
+  <b>2) كود الواجهة (zuno.html):</b> اضغط «نسخ كود VIP» ← افتح zuno.html ← انزل لآخر الملف ← الصق الكود <b>قبل &lt;/body&gt;</b> ← احفظ وارفع الملف.<br><br>
+  <b>شنو رح يتغير:</b> صفحة VIP صارت كاملة مثل الصور (رموز، امتيازات، قواعد، حالة العضوية، شريط النمو، فترة الحفظ). ورمز VIP يبين جنب الاسم في البورفايل وفي كل مكان ثاني.<br><br>
+  <b>ملاحظة:</b> الرموز مرسومة SVG داخل الكود (V1–V13) بدون صور خارجية. إذا كانت الصفحة القديمة مفتوحة عندك اعمل تحديث قوي (مسح كاش).
+</div>
+<table class="tbl">
+  <tr><th>المستوى</th><th>قيمة النمو</th><th>فترة الحفظ</th><th>نقاط الحفظ</th><th>الخصم</th></tr>
+  <tr><td>VIP2</td><td>1,000</td><td>30 يوم</td><td>30</td><td>1,000</td></tr>
+  <tr><td>VIP3</td><td>5,000</td><td>30 يوم</td><td>100</td><td>4,000</td></tr>
+  <tr><td>VIP4</td><td>25,000</td><td>45 يوم</td><td>500</td><td>20,000</td></tr>
+  <tr><td>VIP5</td><td>60,000</td><td>60 يوم</td><td>1,000</td><td>35,000</td></tr>
+  <tr><td>VIP6</td><td>140,000</td><td>60 يوم</td><td>3,000</td><td>80,000</td></tr>
+  <tr><td>VIP7</td><td>300,000</td><td>75 يوم</td><td>6,000</td><td>160,000</td></tr>
+  <tr><td>VIP8</td><td>600,000</td><td>75 يوم</td><td>10,000</td><td>300,000</td></tr>
+  <tr><td>VIP9</td><td>1,080,000</td><td>90 يوم</td><td>18,000</td><td>480,000</td></tr>
+  <tr><td>VIP10</td><td>2,000,000</td><td>90 يوم</td><td>30,000</td><td>920,000</td></tr>
+  <tr><td>VIP11</td><td>4,800,000</td><td>105 يوم</td><td>100,000</td><td>2,800,000</td></tr>
+  <tr><td>VIP12</td><td>8,000,000</td><td>120 يوم</td><td>120,000</td><td>3,200,000</td></tr>
+  <tr><td>VIP13</td><td>18,000,000</td><td>—</td><td>—</td><td>—</td></tr>
+</table>
+<div id="list" style="margin-top:16px"></div>
+<script>
+const parts = [
+  ['1', 'supabase/vip_system.sql', 'كود SQL: نظام VIP (13 مستوى)', 'ok_vip'],
+  ['2', 'vip-snippet.html', 'كود VIP: الصقه قبل نهاية الملف في zuno.html', 'zunoVip13'],
+];
+const list = document.getElementById('list');
+for (const [n, file, title, ok] of parts) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<h2>الخطوة ${n}: ${title}</h2><div class="meta">النتيجة المتوقعة: ${ok === 'zunoVip13' ? 'تظهر صفحة VIP الجديدة ورمز VIP جنب الاسم' : '<b>' + ok + '</b>'}</div><button>نسخ كود ${n === '1' ? 'SQL' : 'VIP'}</button>`;
+  const btn = card.querySelector('button');
+  btn.onclick = async () => {
+    btn.textContent = 'جاري النسخ...';
+    try {
+      const res = await fetch(file + '?t=' + Date.now());
+      const text = await res.text();
+      let copied = false;
+      try { await navigator.clipboard.writeText(text); copied = true; } catch (e) {}
+      btn.textContent = copied ? `✓ تم النسخ (${text.length} حرف)` : 'تعذّر النسخ — جرّب متصفح آخر';
+      btn.className = copied ? 'done' : '';
+    } catch (e) { btn.textContent = 'تعذّر التحميل — أعد تحميل الصفحة'; }
+  };
+  list.appendChild(card);
+}
+</script>
+</body>
+</html>
+
 </body>
 </html>
